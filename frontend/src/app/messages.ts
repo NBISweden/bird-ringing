@@ -373,7 +373,6 @@ const messagesBase = {
   ringOrderFormIntro:
     "Add ring sequences to the pre-order. Each sequence is a range of rings in a series, with a ring type and an amount.",
   ringOrderLoadError: "Could not load ring series and ring types.",
-  ringOrderFormNote: "Note",
   ringOrderCartSequence: "Sequence",
   ringOrderCartActions: "Actions",
   ringOrderCartRemove: "Remove {sequence}",

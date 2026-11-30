@@ -88,7 +88,7 @@ with transaction.atomic():
     # An existing pre-order, to test overlaps reported by the backend.
     # DD  0001 - DD  0100 and D.....0001 - D.....0500 are taken.
     if not RingSequence.objects.exists():
-        order = RingOrder.objects.create(note='Mock pre-order', **tracking)
+        order = RingOrder.objects.create(**tracking)
         type_a = RingSpecification.objects.get(name='Ring type A')
         for prefix, digits, start, end in [('DD', 4, 1, 100), ('D', 4, 1, 500)]:
             RingSequence.objects.create(

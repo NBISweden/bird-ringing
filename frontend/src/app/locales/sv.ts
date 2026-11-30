@@ -372,7 +372,6 @@ export const locale: TranslationMap = {
   ringOrderFormIntro:
     "Lägg till ringsekvenser i förbeställningen. Varje sekvens är ett intervall av ringar i en serie, med en ringtyp och ett antal.",
   ringOrderLoadError: "Kunde inte ladda ringserier och ringtyper.",
-  ringOrderFormNote: "Anteckning",
   ringOrderCartSequence: "Sekvens",
   ringOrderCartActions: "Åtgärder",
   ringOrderCartRemove: "Ta bort {sequence}",

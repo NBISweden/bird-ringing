@@ -11,7 +11,6 @@ import {
 } from "../../hooks";
 import { FormErrors, RingOrderInput } from "../../common";
 import { Alert } from "@/components/Alert";
-import { FieldErrors, TextArea, VerticalField } from "@/components/InputFields";
 import { RingNumber, withVisibleBlanks } from "@/components/RingNumber";
 import {
   formatRingSequence,
@@ -25,12 +24,12 @@ function getLineErrors(errors: FormErrors | undefined, index: number) {
     .flatMap(([, messages]) => messages);
 }
 
-// Errors that are not tied to a cart line or to the note.
+// Errors that are not tied to a cart line.
 function getGeneralErrors(errors: FormErrors | undefined) {
   return [
     ...(errors?.nonField || []),
     ...Object.entries(errors?.fields || {})
-      .filter(([field]) => field !== "note" && !/^sequences\.\d+\./.test(field))
+      .filter(([field]) => !/^sequences\.\d+\./.test(field))
       .flatMap(([, messages]) => messages),
   ];
 }
@@ -43,7 +42,6 @@ export default function RingOrderCreateView() {
   const colors = useRingColors();
   const modals = useModalsContext();
   const [cart, setCart] = useState<RingSequenceCartLine[]>([]);
-  const [note, setNote] = useState("");
   const nextKey = useRef(0);
 
   const { submit, isSubmitting, errors, reset } = useFormSubmission(
@@ -74,7 +72,6 @@ export default function RingOrderCreateView() {
         ),
       );
       setCart([]);
-      setNote("");
     },
     (errors) => {
       const lines = getGeneralErrors(errors);
@@ -210,18 +207,6 @@ export default function RingOrderCreateView() {
                   {t("ringOrderCartEmpty")}
                 </p>
               )}
-              <FieldErrors errors={{ "ring-order-note": errors?.fields.note }}>
-                <VerticalField
-                  label={t("ringOrderFormNote")}
-                  id="ring-order-note"
-                >
-                  <TextArea
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    disabled={isSubmitting}
-                  />
-                </VerticalField>
-              </FieldErrors>
               <div className="d-flex justify-content-center">
                 <button
                   type="button"
@@ -229,7 +214,6 @@ export default function RingOrderCreateView() {
                   disabled={cart.length === 0 || isSubmitting}
                   onClick={() =>
                     submit({
-                      note,
                       sequences: cart.map((line) => ({
                         series_id: line.series.id,
                         specification_id: line.specification.id,

@@ -419,7 +419,7 @@ export type RingSpecification = {
 
 export type RingSequence = {
   id: number;
-  order_id: number;
+  order_id: number | null;
   series: RingSeries;
   specification: RingSpecification;
   start_number: number;
@@ -433,7 +433,6 @@ export type RingSequence = {
 
 export type RingOrder = {
   id: number;
-  note: string;
   sequences: RingSequence[];
   created_at: string;
 };
@@ -446,7 +445,6 @@ export type RingSequenceInput = {
 };
 
 export type RingOrderInput = {
-  note: string;
   sequences: RingSequenceInput[];
 };
 
