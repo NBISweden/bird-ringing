@@ -261,12 +261,11 @@ class RingOrderRestTests(RingTestData, TestCase):
         response = self._post_order([
             self._sequence_payload(self.series_d4, 1, 100),
             self._sequence_payload(self.series_d5, 1, 10000),
-        ], note="Annual pre-order")
+        ])
 
         self.assertEqual(response.status_code, 201, response.json())
 
         created = response.json()
-        self.assertEqual(created["note"], "Annual pre-order")
         self.assertEqual(len(created["sequences"]), 2)
 
         first, second = created["sequences"]
@@ -409,10 +408,10 @@ class RingOrderRestTests(RingTestData, TestCase):
     def _without_access(self):
         self.client.login(username="userwithoutaccess", password="pwd")
 
-    def _post_order(self, sequences, note=""):
+    def _post_order(self, sequences):
         return self.client.post(
             "/api/ring_order/",
-            data={"note": note, "sequences": sequences},
+            data={"sequences": sequences},
             format="json",
         )
 

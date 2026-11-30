@@ -123,8 +123,6 @@ class RingOrder(ChangeTracking):
     Groups ring sequences that were pre-ordered together.
     """
 
-    note = models.TextField(blank=True, default="")
-
     def __str__(self):
         return f"Ring order {self.pk}"
 

@@ -205,7 +205,6 @@ class RingOrderSerializer(ChangeTrackingSerializer, serializers.ModelSerializer)
         model = RingOrder
         fields = [
             "id",
-            "note",
             "sequences",
             "created_at",
             "created_by",
