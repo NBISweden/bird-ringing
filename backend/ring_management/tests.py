@@ -123,6 +123,19 @@ class RingSequenceModelTests(RingTestData, TestCase):
 
         self.assertEqual(RingSequence.objects.count(), 2)
 
+    def test_sequence_without_order(self):
+        sequence = RingSequence.objects.create(
+            series=self.series_d4,
+            specification=self.specification,
+            start_number=1,
+            end_number=100,
+            **self.tracking,
+        )
+
+        self.assertIsNone(sequence.order)
+        with self.assertRaises(ValidationError):
+            self.create_sequence(self.series_d4, 50, 150)
+
     def test_editing_sequence_does_not_overlap_itself(self):
         sequence = self.create_sequence(self.series_d4, 1, 100)
 
@@ -385,6 +398,21 @@ class RingOrderRestTests(RingTestData, TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 405)
+
+    def test_ring_sequence_without_order(self):
+        sequence = RingSequence.objects.create(
+            series=self.series_d4,
+            specification=self.specification,
+            start_number=1,
+            end_number=100,
+            **self.tracking,
+        )
+        self._with_access()
+
+        response = self.client.get(f"/api/ring_sequence/{sequence.pk}/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.json()["order_id"])
 
     def test_ring_series_numbering_change_with_sequences(self):
         self.create_sequence(self.series_d4, 1, 100)

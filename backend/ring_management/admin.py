@@ -91,3 +91,5 @@ class RingOrderAdmin(ModelAdminWithChangeTracking):
 class RingSequenceAdmin(ModelAdminWithChangeTracking):
     readonly_fields = COMMON_EXCLUDES
     model = RingSequence
+    list_display = ("__str__", "order", "status")
+    list_filter = (("order", admin.EmptyFieldListFilter),)

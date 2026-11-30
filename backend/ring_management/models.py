@@ -120,7 +120,9 @@ class RingSequenceStatusChoices(models.IntegerChoices):
 
 class RingOrder(ChangeTracking):
     """
-    Groups ring sequences that were pre-ordered together.
+    Groups ring sequences that were pre-ordered together. Sequences that were
+    not created through a pre-order, e.g. imported historical data, have no
+    order.
     """
 
     def __str__(self):
@@ -131,13 +133,16 @@ class RingSequence(ChangeTracking):
     """
     Describes a concrete range of rings within a ring series, bounded by its
     start and end number. This is the unit that is ordered, stocked, split
-    and assigned.
+    and assigned. A sequence may exist without an order, e.g. when imported
+    from historical data.
     """
 
     order = models.ForeignKey(
         RingOrder,
         on_delete=models.PROTECT,
         related_name="sequences",
+        blank=True,
+        null=True,
     )
     series = models.ForeignKey(RingSeries, on_delete=models.PROTECT)
     specification = models.ForeignKey(RingSpecification, on_delete=models.PROTECT)
