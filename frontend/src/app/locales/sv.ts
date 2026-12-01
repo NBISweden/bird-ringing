@@ -408,7 +408,7 @@ export const locale: TranslationMap = {
   ringSpecificationThickness: "Tjocklek",
   ringSpecificationHeight: "Höjd",
   ringSpecificationWeight: "Vikt",
-  ringSeriesFormTitle: "Ny serie",
+  ringSeriesFormTitle: "Skapa ny serie",
   ringSeriesFormPrefix: "Prefix",
   ringSeriesFormIsEuring: "EURING",
   ringSeriesFormHasWebAddress: "Webbadress",

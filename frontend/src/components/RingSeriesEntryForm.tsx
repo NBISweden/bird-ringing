@@ -208,7 +208,7 @@ export function RingSeriesEntryForm({
         <div className="d-flex justify-content-end gap-2 mt-4">
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-outline-secondary"
             onClick={onClose}
             disabled={isSubmitting}
           >
@@ -216,7 +216,7 @@ export function RingSeriesEntryForm({
           </button>
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-secondary"
             disabled={isSubmitting}
           >
             {t("ringSeriesFormAdd")}

@@ -169,7 +169,7 @@ export function RingSequenceEntryForm({
         <div className="d-flex justify-content-end mb-2">
           <button
             type="button"
-            className="btn btn-outline-primary"
+            className="btn btn-outline-secondary"
             onClick={() => setShowSeriesForm(true)}
             disabled={disabled}
           >
