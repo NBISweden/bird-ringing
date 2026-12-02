@@ -293,6 +293,22 @@ class Actor(ChangeTracking):
     def __str__(self):
         return self.full_name
 
+class ActorDocument(ChangeTracking):
+    """
+    An Actor Document describes and references documents related to an
+    actor. This can be documents from other issuers.
+    """
+    actor = models.ForeignKey(
+        "Actor",
+        on_delete=models.PROTECT,
+        related_name="actor_documents",
+    )
+    data = models.BinaryField(
+        null=True
+    )
+    reference = models.CharField(max_length=2048, blank=True, default="")
+
+    fingerprint = models.CharField(max_length=64, blank=True, default="", db_index=True)
 
 class LicenseSequence(ChangeTracking):
     """
