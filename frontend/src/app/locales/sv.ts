@@ -422,6 +422,8 @@ export const locale: TranslationMap = {
     "Ett prefix som börjar med en bokstav har mellanslagen efter sig, andra prefix har dem före sig. Prefixet får inte innehålla mellanslag.",
   ringSeriesFormPrefixTooLong:
     "Prefixet får vara högst {length} tecken inklusive mellanslag, så att minst en siffra återstår.",
+  ringSeriesFormPrefixDiscouraged:
+    "Prefixet ska inte innehålla tecken som lätt kan förväxlas med andra: {characters}",
   ringSeriesFormPreview:
     "Ringnummerformat: {ringNumber} ({digits, plural, one {# siffra} other {# siffror}})",
 };

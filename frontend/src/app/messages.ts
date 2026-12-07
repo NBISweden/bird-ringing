@@ -423,6 +423,8 @@ const messagesBase = {
     "A prefix starting with a letter has its blanks after it, other prefixes have them before it. There can be no blanks inside the prefix.",
   ringSeriesFormPrefixTooLong:
     "The prefix can be at most {length} characters including blanks, so that at least one digit remains.",
+  ringSeriesFormPrefixDiscouraged:
+    "The prefix should not contain letters that easily can be confused with others: {characters}",
   ringSeriesFormPreview:
     "Ring number format: {ringNumber} ({digits, plural, one {# digit} other {# digits}})",
 };

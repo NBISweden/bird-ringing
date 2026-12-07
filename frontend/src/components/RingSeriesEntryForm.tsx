@@ -19,6 +19,17 @@ import { useState } from "react";
 
 const fieldIdPrefix = "ring-series-";
 
+// The match pattern follows a guide from International Ornithologists’ Union,
+// provided by the Bird Ringing Center Sweden
+const DISCOURAGED_CHARACTER = /[^ACEHJKLMNPTUVXY0-9 .]/g;
+
+// The Set will remove duplicates. The sorting ensures that the warning text
+// doesn't change when entering different letters but stays stable while typing.
+function findDiscouragedCharacters(value: string): string[] {
+  const matches = value.toUpperCase().match(DISCOURAGED_CHARACTER) ?? [];
+  return [...new Set(matches)].sort();
+}
+
 type ParsedPrefix =
   | { prefix: string; numberOfDigits: number }
   | { error: "blanks" | "length" };
@@ -62,6 +73,7 @@ export function RingSeriesEntryForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const parsed = parsePrefix(prefix, isEuring);
+  const discouragedCharacters = findDiscouragedCharacters(prefix);
 
   const fieldErrors = Object.fromEntries(
     Object.entries(errors?.fields || {}).map(([field, messages]) => [
@@ -133,7 +145,24 @@ export function RingSeriesEntryForm({
         <VerticalField
           label={t("ringSeriesFormPrefix")}
           id={`${fieldIdPrefix}prefix`}
-          helpText={t("ringSeriesFormPrefixHelp")}
+          helpText={
+            <>
+              {t("ringSeriesFormPrefixHelp")}
+              <span role="status" className="d-block">
+                {discouragedCharacters.length > 0 ? (
+                  <span className="text-warning-emphasis">
+                    <i
+                      className="bi bi-exclamation-triangle-fill me-1"
+                      aria-hidden="true"
+                    />
+                    {t("ringSeriesFormPrefixDiscouraged", {
+                      characters: discouragedCharacters.join(", "),
+                    })}
+                  </span>
+                ) : null}
+              </span>
+            </>
+          }
           required
         >
           <TextInput
