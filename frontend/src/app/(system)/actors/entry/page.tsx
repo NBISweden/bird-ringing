@@ -191,12 +191,23 @@ function ActorViewBase() {
           {/* Documents */}
           <div className="col-12 col-xxl-9">
             <div className="row align-items-center">
-              <h3 className="h2 col">{t("licenseDocuments")}</h3>
+              <h3 className="pt-4 fw-bold">{t("licenseDocuments")}</h3>
               <ul className="list-group list-group-flush">
                 {data.actor_documents.map((doc, i) =>(
-                    <li className="list-group-item" key={i}>
-                      {doc.id}  {doc.reference}
-                    </li>
+
+                  <li className="list-group-item" key={i}>
+                    <div className="row align-items-center g-1">
+                      <div className="col-12 col-md-3">
+                        {doc.id}
+                      </div>
+                      <div className="col-12 col-md-3">
+                        <span className="text-muted small me-2">
+                          {t("licenseDocumentReference")}
+                        </span>
+                        {doc.reference}
+                      </div>
+                    </div>
+                  </li>
                 ))}
               </ul>
             </div>
