@@ -44,10 +44,18 @@ export default function SystemLayout({
     },
     {
       type: "item",
+      label: t("ringOrdersListPageTitle"),
+      href: "/ring-orders",
+      id: "ring-orders",
+      icon: "bi-circle",
+      permissions: ["view_ringorder"],
+    },
+    {
+      type: "subitem",
+      parentHref: "/ring-orders",
       label: t("ringOrderCreateView"),
       href: "/ring-orders/create",
       id: "ring-order-create",
-      icon: "bi-circle",
       permissions: ["add_ringorder"],
     },
   ];
