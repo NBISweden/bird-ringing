@@ -22,6 +22,7 @@ import Icon from "@/components/Icon";
 import { ActorEntryForm } from "@/components/ActorEntryForm";
 import { LocalizedTitle } from "@/components/LocalizedTitle";
 import { useModalFormSubmission } from "../../formSubmission";
+import {LicenseDocumentList} from "@/components/LicenseDocumentList";
 
 async function fetchActor([client, _ctx, entryId]: [Client, "actor", string]) {
   return client.fetchActorById(entryId);
@@ -187,7 +188,19 @@ function ActorViewBase() {
           ) : (
             <ActorEntry actor={data} roles={Array.from(roles)} />
           )}
-
+          {/* Documents */}
+          <div className="col-12 col-xxl-9">
+            <div className="row align-items-center">
+              <h3 className="h2 col">{t("licenseDocuments")}</h3>
+              <ul className="list-group list-group-flush">
+                {data.actor_documents.map((doc, i) =>(
+                    <li className="list-group-item" key={i}>
+                      {doc.id}  {doc.reference}
+                    </li>
+                ))}
+              </ul>
+            </div>
+          </div>
           <div className="col-12 col-xxl-9">
             <h3 className="pt-4 fw-bold">{t("actorLicenses")}</h3>
             <ul className="list-group list-group-flush">

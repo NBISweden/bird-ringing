@@ -6,6 +6,7 @@ from django.contrib.postgres.aggregates import StringAgg
 from rest_framework.authentication import SessionAuthentication, BasicAuthentication
 from licensing.models import (
     Actor,
+    ActorDocument,
     ActorTypeChoices,
     SexChoices,
     LanguageChoices,
@@ -53,6 +54,13 @@ class ActorLicenseRelationSerializer(serializers.ModelSerializer):
             return license_communication.get_type_display()
         return None
 
+class ActorDocumentSerializer(serializers.ModelSerializer):
+    actor = serializers.CharField(source="actor.full_name", read_only=True)
+    actor_id = serializers.IntegerField(source="actor.id", read_only=True)
+
+    class Meta:
+        model = ActorDocument
+        fields=["id", "actor", "actor_id", "reference"]
 
 class ActorSerializer(serializers.ModelSerializer):
     type = NameBasedChoiceField(choices=ActorTypeChoices)
@@ -61,6 +69,7 @@ class ActorSerializer(serializers.ModelSerializer):
     license_relations = ActorLicenseRelationSerializer(
         many=True, read_only=True
     )
+    actor_documents = ActorDocumentSerializer(many=True, read_only=True)
     created_by = serializers.HiddenField(default=serializers.CurrentUserDefault())
     updated_by = serializers.HiddenField(default=serializers.CurrentUserDefault())
 
@@ -86,6 +95,7 @@ class ActorSerializer(serializers.ModelSerializer):
             "city",
             "country",
             "description",
+            "actor_documents",
             "license_relations",
             "updated_at",
             "created_by",
