@@ -146,6 +146,7 @@ const pageTitles = {
   actorPageTitle: "Actor: {name}",
   actorCreationPageTitle: "Add actor",
   ringOrderCreationPageTitle: "Create pre-order",
+  ringOrdersListPageTitle: "Pre-orders",
 };
 
 const messagesBase = {
@@ -367,7 +368,7 @@ const messagesBase = {
   permissionsHeading: "Permissions",
   permissionPropertyEditAriaLabel: 'Edit property "{label}"',
   permissionTypeEditAriaLabel: 'Edit permission type "{label}"',
-
+  ringOrderListHeading: "Pre-orders",
   ringOrderCreateView: "Create pre-order",
   ringOrderFormAddTitle: "Create pre-order",
   ringOrderFormIntro:

@@ -143,6 +143,7 @@ const pageTitles = {
   actorPageTitle: "Aktör: {name}",
   actorCreationPageTitle: "Lägg till aktör",
   ringOrderCreationPageTitle: "Skapa förbeställning",
+  ringOrdersListPageTitle: "Förbeställningar",
 };
 
 export const locale: TranslationMap = {
@@ -366,7 +367,7 @@ export const locale: TranslationMap = {
   permissionsHeading: "Tillstånd",
   permissionPropertyEditAriaLabel: 'Redigera egenskap "{label}"',
   permissionTypeEditAriaLabel: 'Redigera tillståndstyp "{label}"',
-
+  ringOrderListHeading: "Förbeställningar",
   ringOrderCreateView: "Skapa förbeställning",
   ringOrderFormAddTitle: "Skapa förbeställning",
   ringOrderFormIntro:

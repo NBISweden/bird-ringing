@@ -9,15 +9,18 @@ import nrmLogo from "../resources/nrm-logo-liggande-svensk-fullfarg.png";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import { useIntl } from "react-intl";
 
+type NavLinkFields = {
+  label: string;
+  href: string;
+  id: string;
+  icon?: string;
+  permissions?: string[];
+};
+
 export type NavItem =
-  | {
-      type: "item";
-      label: string;
-      href: string;
-      id: string;
-      icon: string;
-      permissions?: string[];
-    }
+  | ({ type: "item" } & NavLinkFields)
+  // Shown only while the section at parentHref is active.
+  | ({ type: "subitem"; parentHref: string } & NavLinkFields)
   | { type: "separator" }
   | { type: "heading"; label: string };
 
@@ -108,7 +111,15 @@ export default function Sidebar({
         </button>
         <ul className="nav nav-pills flex-column p-3 flex-grow-1">
           {items.map((ni, index) => {
-            if (ni.type === "item") {
+            if (ni.type === "subitem") {
+              const isParentActive =
+                pathname === ni.parentHref ||
+                pathname.startsWith(`${ni.parentHref}/`);
+              if (!isParentActive) {
+                return null;
+              }
+            }
+            if (ni.type === "item" || ni.type === "subitem") {
               const isActive = pathname === ni.href;
               const isEnabled = permissionsSet.isSupersetOf(
                 new Set(ni.permissions || []),
@@ -117,7 +128,7 @@ export default function Sidebar({
                 <li key={index} className="nav-item">
                   <Link
                     href={ni.href}
-                    className={`nav-link ${isActive ? "active" : ""} ${isEnabled ? "" : "disabled"} d-flex align-items-center`}
+                    className={`nav-link ${isActive ? "active" : ""} ${isEnabled ? "" : "disabled"} ${ni.type === "subitem" ? "ms-4" : ""} d-flex align-items-center`}
                   >
                     <i className={`bi ${ni.icon} fs-5 me-2`}></i>
                     <span className="nav-label">
