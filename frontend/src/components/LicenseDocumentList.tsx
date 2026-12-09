@@ -42,7 +42,7 @@ export function LicenseDocumentList({
             </div>
             <div className="col-12 col-md-5">
               <span className="text-muted small me-2">
-                {t("licenseDocumentReference")}
+                {t("documentReference")}
               </span>
               <a
                 href={

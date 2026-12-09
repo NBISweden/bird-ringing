@@ -511,7 +511,7 @@ export function LicenceView({
       {/* Documents */}
       <div className="mb-3 pt-3 ">
         <div className="row align-items-center">
-          <h3 className="h2 col">{t("licenseDocuments")}</h3>
+          <h3 className="h2 col">{t("documents")}</h3>
           <DocumentUpload
             onUpload={(file) =>
               client.uploadLicenseDocument(licenseNumber, file)

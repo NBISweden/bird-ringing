@@ -1,4 +1,3 @@
-import { useClient } from "@/app/(system)/contexts";
 import { useTranslation } from "@/app/(system)/internationalization";
 import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
@@ -43,12 +42,12 @@ export function DocumentUpload({
 
     // The upload succeeded. Don't leave the file selected for re-upload.
     setSelectedFile(null);
-    setMessage(t("licenseDocumentUploadSuccess"));
+    setMessage(t("documentUploadSuccess"));
 
     try {
       await onUpdated();
     } catch {
-      setError(t("licenseDocumentRefreshError"));
+      setError(t("documentRefreshError"));
     } finally {
       submitting.current = false;
       setIsUploading(false);
@@ -81,16 +80,16 @@ export function DocumentUpload({
         onClick={() => fileInput.current?.click()}
       >
         <Icon icon="file-earmark-plus" />
-        <span className="ms-2">{t("licenseDocumentAdd")}</span>
+        <span className="ms-2">{t("documentAdd")}</span>
       </button>
       {selectedFile && (
         <div
           className="col-12 mt-3 p-3 border rounded"
           role="group"
-          aria-label={t("licenseDocumentConfirm")}
+          aria-label={t("documentConfirm")}
         >
           <p>
-            {t("licenseDocumentSelected")}: <strong>{selectedFile.name}</strong>
+            {t("documentSelected")}: <strong>{selectedFile.name}</strong>
           </p>
 
           <button
@@ -99,9 +98,7 @@ export function DocumentUpload({
             disabled={isUploading}
             onClick={upload}
           >
-            {isUploading
-              ? t("licenseDocumentUploading")
-              : t("licenseDocumentUpload")}
+            {isUploading ? t("documentUploading") : t("documentUpload")}
           </button>
           <button
             type="button"
@@ -113,7 +110,7 @@ export function DocumentUpload({
               setMessage("");
             }}
           >
-            {t("licenseDocumentCancel")}
+            {t("documentCancel")}
           </button>
           {error && (
             <p role="alert" className="text-danger m-2">
@@ -125,7 +122,7 @@ export function DocumentUpload({
       )}
       {message && (
         <p role="status" className="text-primary m-2">
-          {message === t("licenseDocumentUploadSuccess") && (
+          {message === t("documentUploadSuccess") && (
             <Icon icon="check-circle-fill me-1" />
           )}
           {message}

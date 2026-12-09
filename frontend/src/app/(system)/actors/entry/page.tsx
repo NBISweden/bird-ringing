@@ -191,7 +191,7 @@ function ActorViewBase() {
           {/* Documents */}
           <div className="col-12 col-xxl-9">
             <div className="row align-items-center">
-              <h3 className="pt-4 fw-bold">{t("licenseDocuments")}</h3>
+              <h3 className="pt-4 fw-bold">{t("documents")}</h3>
               <DocumentUpload
                 onUpload={(file) => client.uploadActorDocument(actorId, file)}
                 onUpdated={() => mutate()}
@@ -203,7 +203,7 @@ function ActorViewBase() {
                       <div className="col-12 col-md-3">{doc.id}</div>
                       <div className="col-12 col-md-3">
                         <span className="text-muted small me-2">
-                          {t("licenseDocumentReference")}
+                          {t("documentReference")}
                         </span>
                         <a
                           href={`/api/actor/${actorId}/document-download/${doc.id}/`}

@@ -198,7 +198,7 @@ export function LicenseActorList({
                         href={`/api/license_sequence/${licenseNumber}/card-pdf/?actor_id=${doc.actor_id}`}
                         target="_blank"
                         rel="noreferrer"
-                        title={t("licenseDocumentReference")}
+                        title={t("documentReference")}
                       >
                         <i className="bi bi-file-earmark-pdf me-1" />
                       </a>
