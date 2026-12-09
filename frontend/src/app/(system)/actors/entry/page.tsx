@@ -22,7 +22,6 @@ import Icon from "@/components/Icon";
 import { ActorEntryForm } from "@/components/ActorEntryForm";
 import { LocalizedTitle } from "@/components/LocalizedTitle";
 import { useModalFormSubmission } from "../../formSubmission";
-import {LicenseDocumentList} from "@/components/LicenseDocumentList";
 
 async function fetchActor([client, _ctx, entryId]: [Client, "actor", string]) {
   return client.fetchActorById(entryId);
