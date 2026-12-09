@@ -51,6 +51,7 @@ from .utils import (
     IdSelectionFilter,
     DynamicOrderingFilter,
     StandardResultsSetPagination,
+    detect_content_type,
 )
 from licensing.utils import ( 
     get_flattened_license_and_relations,
@@ -252,17 +253,6 @@ def _merge_response(resp: Response, extra: dict[str, object], *, status_code: in
         base = dict(resp.data)
     base.update(extra)
     return Response(base, status=resp.status_code if status_code is None else status_code)
-
-# Detect content type for files by looking for the s.c magic number(or file signature)
-# See https://growingswe.com/blog/file-formats
-def _detect_content_type(data: bytes) -> str | None:
-    if data.startswith(b"%PDF-"):
-        return "application/pdf"
-    if data.startswith(b"\xff\xd8\xff"):
-        return "image/jpeg"
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return "image/png"
-    return None
 
 class LicenseActorSerializer(serializers.ModelSerializer):
     type = NameBasedChoiceField(choices=ActorTypeChoices, read_only=True)
@@ -1348,7 +1338,7 @@ class LicenseSequenceViewSet(viewsets.ModelViewSet, ValueListMixin):
 
         file_data = uploaded_file.read()
 
-        if _detect_content_type(file_data) is None:
+        if detect_content_type(file_data) is None:
             return Response(
                 {"detail": "Only PDF, JPEG and PNG files are supported."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -1406,7 +1396,7 @@ class LicenseSequenceViewSet(viewsets.ModelViewSet, ValueListMixin):
             )
 
         file_data = bytes(document.data)
-        content_type = _detect_content_type(file_data)
+        content_type = detect_content_type(file_data)
 
         return FileResponse(
             BytesIO(file_data),
