@@ -20,9 +20,16 @@ from .utils import (
     DjangoProtectedModelPermissions, 
     DynamicOrderingFilter, 
     IdSelectionFilter, 
-    StandardResultsSetPagination
+    StandardResultsSetPagination,
+    detect_content_type,
 )
 
+from django.shortcuts import get_object_or_404
+from django.http import FileResponse
+from rest_framework.response import Response
+from rest_framework.decorators import action
+from rest_framework import serializers, status
+from io import BytesIO
 
 logger = logging.getLogger(__name__)
 
@@ -205,3 +212,31 @@ class ActorViewSet(viewsets.ModelViewSet, ValueListMixin):
         if self.action == "retrieve":
             return ActorDetailSerializer
         return super().get_serializer_class()
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path=r"document-download/(?P<document_id>[0-9]+)"
+    )
+    def document_download(self, request, pk=None, document_id=None):
+        actor = self.get_object()
+        document = get_object_or_404(
+            actor.actor_documents.all(),
+            pk=document_id,
+        )
+
+        if not document.data:
+            return Response(
+                {"detail": "Document is missing file data."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        file_data = bytes(document.data)
+        content_type = detect_content_type(file_data)
+
+        return FileResponse(
+            BytesIO(file_data),
+            as_attachment=False,
+            filename=document.reference or f"document-{document.pk}",
+            content_type=content_type,
+        )

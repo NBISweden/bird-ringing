@@ -193,7 +193,6 @@ function ActorViewBase() {
               <h3 className="pt-4 fw-bold">{t("licenseDocuments")}</h3>
               <ul className="list-group list-group-flush">
                 {data.actor_documents.map((doc, i) =>(
-
                   <li className="list-group-item" key={i}>
                     <div className="row align-items-center g-1">
                       <div className="col-12 col-md-3">
@@ -203,7 +202,14 @@ function ActorViewBase() {
                         <span className="text-muted small me-2">
                           {t("licenseDocumentReference")}
                         </span>
-                        {doc.reference}
+                        <a
+                            href={`/api/actor/${actorId}/document-download/${doc.id}/`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="badge rounded-pill border border-primary text-primary text-decoration-none"
+                        >
+                          {doc.reference}
+                        </a>
                       </div>
                     </div>
                   </li>
