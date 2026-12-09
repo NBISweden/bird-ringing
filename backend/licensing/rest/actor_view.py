@@ -1,9 +1,10 @@
 import logging
 from rest_framework import serializers, viewsets, filters
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Coalesce, NullIf, Trim
 from django.contrib.postgres.aggregates import StringAgg
 from rest_framework.authentication import SessionAuthentication, BasicAuthentication
+from rest_framework.parsers import MultiPartParser
 from licensing.models import (
     Actor,
     ActorDocument,
@@ -239,4 +240,47 @@ class ActorViewSet(viewsets.ModelViewSet, ValueListMixin):
             as_attachment=False,
             filename=document.reference or f"document-{document.pk}",
             content_type=content_type,
+        )
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="document-upload",
+        parser_classes=[MultiPartParser],
+    )
+    def document_upload(self, request, pk=None):
+        actor = self.get_object()
+
+        uploaded_file = request.FILES.get("file")
+
+        if uploaded_file is None:
+            return Response(
+                {"detail": "No file provided."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        file_data = uploaded_file.read()
+
+        if detect_content_type(file_data) is None:
+            return Response(
+                {"detail": "Only PDF, JPEG and PNG files are supported."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            document = ActorDocument.objects.create(
+                actor=actor,
+                reference=uploaded_file.name,
+                data=file_data,
+                created_by=request.user,
+                updated_by=request.user,
+            )
+
+        return Response(
+            {
+                "id": document.id,
+                "actor_id": document.actor_id,
+                "reference": document.reference,
+            },
+            status=status.HTTP_201_CREATED,
         )
