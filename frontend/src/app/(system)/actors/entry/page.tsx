@@ -191,34 +191,34 @@ function ActorViewBase() {
           {/* Documents */}
           <div className="col-12 col-xxl-9">
             <div className="row align-items-center">
-              <h3 className="pt-4 fw-bold">{t("documents")}</h3>
+              <h3 className="pt-4 fw-bold col">{t("documents")}</h3>
               <DocumentUpload
                 onUpload={(file) => client.uploadActorDocument(actorId, file)}
                 onUpdated={() => mutate()}
               />
-              <ul className="list-group list-group-flush">
-                {data.actor_documents.map((doc, i) => (
-                  <li className="list-group-item" key={i}>
-                    <div className="row align-items-center g-1">
-                      <div className="col-12 col-md-3">{doc.id}</div>
-                      <div className="col-12 col-md-3">
-                        <span className="text-muted small me-2">
-                          {t("documentReference")}
-                        </span>
-                        <a
-                          href={`/api/actor/${actorId}/document-download/${doc.id}/`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="badge rounded-pill border border-primary text-primary text-decoration-none"
-                        >
-                          {doc.reference}
-                        </a>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
             </div>
+            <ul className="list-group list-group-flush">
+              {data.actor_documents.map((doc, i) => (
+                <li className="list-group-item" key={i}>
+                  <div className="row align-items-center g-1">
+                    <div className="col-12 col-md-3">{doc.id}</div>
+                    <div className="col-12 col-md-3">
+                      <span className="text-muted small me-2">
+                        {t("documentReference")}
+                      </span>
+                      <a
+                        href={`/api/actor/${actorId}/document-download/${doc.id}/`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="badge rounded-pill border border-primary text-primary text-decoration-none"
+                      >
+                        {doc.reference}
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="col-12 col-xxl-9">
             <h3 className="pt-4 fw-bold">{t("actorLicenses")}</h3>
