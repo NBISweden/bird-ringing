@@ -9,6 +9,7 @@ from ring_management.models import (
     RingVariant,
     RingMaterial,
     RingTypeCode,
+    RingColor,
     RingSpecification,
     RingSeries,
     RingOrder,
@@ -20,19 +21,20 @@ from ring_management.models import (
 class RingTestData:
     """
     Creates the ring specification and series shared by the tests.
+    Values mirror ring-mock-data.
     """
 
     def create_ring_data(self, user):
         self.tracking = {"created_by": user, "updated_by": user}
         self.specification = RingSpecification.objects.create(
-            name="Size 2, aluminium, round",
-            type_code=RingTypeCode.objects.create(name="2"),
-            variant=RingVariant.objects.create(name="round"),
-            material=RingMaterial.objects.create(name="aluminium"),
-            diameter=5.0,
-            thickness=0.5,
-            weight=0.1,
+            name="Ring type A",
+            type_code=RingTypeCode.objects.create(name="0.5"),
+            variant=RingVariant.objects.create(name="Closed"),
+            material=RingMaterial.objects.create(name="Aluminium"),
+            diameter=2.0,
+            thickness=0.3,
             height=4.0,
+            weight=0.05,
             **self.tracking,
         )
         self.series_d4 = self._create_series("D", 4, is_euring=True)
@@ -179,6 +181,149 @@ class RingSeriesModelTests(RingTestData, TestCase):
 
         self.series_d4.refresh_from_db()
         self.assertEqual(self.series_d4.prefix, "E")
+
+
+class RingSeriesRestTests(RingTestData, TestCase):
+    def setUp(self):
+        self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
+        self.user_with_access = create_user(
+            "userwithaccess", "pwd", ["view_ringseries"]
+        )
+        self.create_ring_data(self.user_with_access)
+        # Created out of order so that the result does not follow creation order
+        self._create_series("KA", 5, is_euring=True)
+        self._create_series("DD", 4, is_euring=False)
+        self._create_series("ABC", 3, is_euring=False)
+        self._create_series("1EG", 5, is_euring=False)
+        self._create_series("2D", 3, is_euring=False)
+        self.client.login(username="userwithaccess", password="pwd")
+
+    def test_ring_series_sorted_by_prefix_and_number_of_digits(self):
+        response = self.client.get("/api/ring_series/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self._prefix_and_digits(response),
+            [
+                ("1EG", 5),
+                ("2D", 3),
+                ("ABC", 3),
+                ("D", 4),
+                ("D", 4),
+                ("D", 5),
+                ("DD", 4),
+                ("KA", 5),
+            ],
+        )
+
+    def test_ring_series_ordering_parameter(self):
+        response = self.client.get(
+            "/api/ring_series/", {"ordering": "-number_of_digits,prefix"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self._prefix_and_digits(response),
+            [
+                ("1EG", 5),
+                ("D", 5),
+                ("KA", 5),
+                ("D", 4),
+                ("D", 4),
+                ("DD", 4),
+                ("2D", 3),
+                ("ABC", 3),
+            ],
+        )
+
+    def _prefix_and_digits(self, response):
+        return [(s["prefix"], s["number_of_digits"]) for s in response.json()]
+
+
+class RingSpecificationRestTests(RingTestData, TestCase):
+    def setUp(self):
+        self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
+        self.user_with_access = create_user(
+            "userwithaccess", "pwd", ["view_ringspecification"]
+        )
+        self.create_ring_data(self.user_with_access)
+        # Created out of order so that the result does not follow creation order
+        self._create_specification(
+            "Ring type D", "5", "Clip", "Steel", 7.0, 0.7, 8.0, 0.6
+        )
+        self._create_specification(
+            "Ring type B", "1", "Open", "Aluminium", 2.8, 0.4, 5.0, 0.08
+        )
+        self._create_specification(
+            "Ring type E", "9", "Closed", "Titanium", 12.0, 1.0, 12.0, 1.5
+        )
+        self._create_specification(
+            "Ring type C", "2", "Open", "Steel", 4.0, 0.5, 6.0, 0.2
+        )
+        self.client.login(username="userwithaccess", password="pwd")
+
+    def test_ring_specification_sorted_by_name(self):
+        response = self.client.get("/api/ring_specification/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [s["name"] for s in response.json()],
+            ["Ring type A", "Ring type B", "Ring type C", "Ring type D", "Ring type E"],
+        )
+
+    def test_ring_specification_ordering_parameter(self):
+        response = self.client.get("/api/ring_specification/", {"ordering": "-name"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [s["name"] for s in response.json()],
+            ["Ring type E", "Ring type D", "Ring type C", "Ring type B", "Ring type A"],
+        )
+
+    def _create_specification(
+        self, name, type_code, variant, material, diameter, thickness, height, weight
+    ):
+        return RingSpecification.objects.create(
+            name=name,
+            type_code=RingTypeCode.objects.get_or_create(name=type_code)[0],
+            variant=RingVariant.objects.get_or_create(name=variant)[0],
+            material=RingMaterial.objects.get_or_create(name=material)[0],
+            diameter=diameter,
+            thickness=thickness,
+            height=height,
+            weight=weight,
+            **self.tracking,
+        )
+
+
+class RingColorRestTests(TestCase):
+    def setUp(self):
+        self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
+        self.user_with_access = create_user(
+            "userwithaccess", "pwd", ["view_ringcolor"]
+        )
+        # Created out of order so that the result does not follow creation order
+        for name in ["Yellow", "Blueyellow", "Red", "Black", "Blue"]:
+            RingColor.objects.create(name=name)
+        self.client.login(username="userwithaccess", password="pwd")
+
+    def test_ring_color_sorted_by_name(self):
+        response = self.client.get("/api/property/ring_color/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [c["name"] for c in response.json()],
+            ["Black", "Blue", "Blueyellow", "Red", "Yellow"],
+        )
+
+    def test_ring_color_ordering_parameter(self):
+        response = self.client.get("/api/property/ring_color/", {"ordering": "-name"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [c["name"] for c in response.json()],
+            ["Yellow", "Red", "Blueyellow", "Blue", "Black"],
+        )
 
 
 class RingSequenceInlineFormSetTests(RingTestData, TestCase):
