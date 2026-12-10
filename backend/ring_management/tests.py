@@ -9,6 +9,7 @@ from ring_management.models import (
     RingVariant,
     RingMaterial,
     RingTypeCode,
+    RingColor,
     RingSpecification,
     RingSeries,
     RingOrder,
@@ -179,6 +180,119 @@ class RingSeriesModelTests(RingTestData, TestCase):
 
         self.series_d4.refresh_from_db()
         self.assertEqual(self.series_d4.prefix, "E")
+
+
+class RingSeriesRestTests(RingTestData, TestCase):
+    def setUp(self):
+        self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
+        user = create_user("userwithseriesaccess", "pwd", ["view_ringseries"])
+        self.create_ring_data(user)
+        # Created out of order so that the result does not follow creation order
+        self._create_series("E", 3, is_euring=False)
+        self._create_series("A", 6, is_euring=False)
+        self._create_series("A", 4, is_euring=False)
+        self.client.login(username="userwithseriesaccess", password="pwd")
+
+    def test_ring_series_sorted_by_prefix_and_number_of_digits(self):
+        response = self.client.get("/api/ring_series/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self._prefix_and_digits(response),
+            [("A", 4), ("A", 6), ("D", 4), ("D", 4), ("D", 5), ("E", 3)],
+        )
+
+    def test_ring_series_ordering_parameter(self):
+        response = self.client.get(
+            "/api/ring_series/", {"ordering": "-number_of_digits,prefix"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self._prefix_and_digits(response),
+            [("A", 6), ("D", 5), ("A", 4), ("D", 4), ("D", 4), ("E", 3)],
+        )
+
+    def _prefix_and_digits(self, response):
+        return [(s["prefix"], s["number_of_digits"]) for s in response.json()]
+
+
+class RingSpecificationRestTests(RingTestData, TestCase):
+    def setUp(self):
+        self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
+        user = create_user(
+            "userwithspecificationaccess", "pwd", ["view_ringspecification"]
+        )
+        self.create_ring_data(user)
+        # Created out of order so that the result does not follow creation order
+        self._create_specification("Size 3, aluminium, round")
+        self._create_specification("Size 1, aluminium, round")
+        self.client.login(username="userwithspecificationaccess", password="pwd")
+
+    def test_ring_specification_sorted_by_name(self):
+        response = self.client.get("/api/ring_specification/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [s["name"] for s in response.json()],
+            [
+                "Size 1, aluminium, round",
+                "Size 2, aluminium, round",
+                "Size 3, aluminium, round",
+            ],
+        )
+
+    def test_ring_specification_ordering_parameter(self):
+        response = self.client.get("/api/ring_specification/", {"ordering": "-name"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [s["name"] for s in response.json()],
+            [
+                "Size 3, aluminium, round",
+                "Size 2, aluminium, round",
+                "Size 1, aluminium, round",
+            ],
+        )
+
+    def _create_specification(self, name):
+        return RingSpecification.objects.create(
+            name=name,
+            type_code=self.specification.type_code,
+            variant=self.specification.variant,
+            material=self.specification.material,
+            diameter=5.0,
+            thickness=0.5,
+            weight=0.1,
+            height=4.0,
+            **self.tracking,
+        )
+
+
+class RingColorRestTests(TestCase):
+    def setUp(self):
+        self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
+        create_user("userwithcoloraccess", "pwd", ["view_ringcolor"])
+        # Created out of order so that the result does not follow creation order
+        for name in ["Yellow", "Blue", "Red"]:
+            RingColor.objects.create(name=name)
+        self.client.login(username="userwithcoloraccess", password="pwd")
+
+    def test_ring_color_sorted_by_name(self):
+        response = self.client.get("/api/property/ring_color/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [c["name"] for c in response.json()], ["Blue", "Red", "Yellow"]
+        )
+
+    def test_ring_color_ordering_parameter(self):
+        response = self.client.get("/api/property/ring_color/", {"ordering": "-name"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [c["name"] for c in response.json()], ["Yellow", "Red", "Blue"]
+        )
 
 
 class RingSequenceInlineFormSetTests(RingTestData, TestCase):
