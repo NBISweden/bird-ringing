@@ -368,10 +368,17 @@ export const locale: TranslationMap = {
   permissionPropertyEditAriaLabel: 'Redigera egenskap "{label}"',
   permissionTypeEditAriaLabel: 'Redigera tillståndstyp "{label}"',
   ringOrderListHeading: "Förbeställningar",
+  ringOrderListOrderId: "Förbeställning",
+  ringOrderListEmpty: "Inga förbeställningar än.",
+  ringOrderListLoadError: "Kunde inte ladda förbeställningarna.",
   ringOrderCreateView: "Skapa förbeställning",
   ringOrderFormAddTitle: "Skapa förbeställning",
   ringOrderFormIntro:
     "Lägg till ringsekvenser i förbeställningen. Varje sekvens är ett intervall av ringar i en serie, med en ringtyp och ett antal.",
+  ringOrderFilterDescription:
+    "Filtrera ringbeställningar efter serie, ringtyp eller andra kriterier.",
+  ringOrderFilterLabel: "Filtrera",
+  ringOrderFilterPlaceholder: "Serie, Ringtyp",
   ringOrderLoadError: "Kunde inte ladda ringserier och ringtyper.",
   ringOrderCartSequence: "Sekvens",
   ringOrderCartActions: "Åtgärder",

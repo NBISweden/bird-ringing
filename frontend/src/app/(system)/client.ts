@@ -670,4 +670,12 @@ export class Client {
       throw new Error(data.detail);
     }
   }
+
+  async fetchRingOrderPage(
+    page: number,
+    search?: string,
+    ordering?: string,
+  ): Promise<PagedResponse<RingOrder>> {
+    return await this._fetchPage("ring_order", page, search, ordering);
+  }
 }
