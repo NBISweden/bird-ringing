@@ -6,7 +6,7 @@ export function DocumentUpload({
   onUpload,
   onUpdated,
 }: {
-  onUpload: (any) => Promise<void>;
+  onUpload: (file: File) => Promise<void>;
   onUpdated: () => unknown | Promise<unknown>;
 }) {
   const { t } = useTranslation();
