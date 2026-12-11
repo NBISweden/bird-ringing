@@ -1,6 +1,8 @@
 from django.test import TestCase
 from licensing import models
 from licensing.management.commands.load_data import Command
+from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User
 import os
 
 
@@ -386,6 +388,51 @@ class TestLoadData(TestCase):
                     "Make sure that all license content is the same except starts_at and ends_at"
                 )
     
+    def test_apply_relation_rejects_short_associate_numbers(self):
+        current_user = User.objects.create(username="importer_user")
+        license_number = "0001"
+        sequence = models.LicenseSequence.objects.create(
+            license_number=license_number,
+            created_by=current_user,
+            updated_by=current_user,
+            status=models.LicenseStatusChoices.ACTIVE,
+        )
+        lic = models.License.objects.create(
+            created_by=current_user,
+            updated_by=current_user,
+            version=0,
+            sequence=sequence,
+            location="A place",
+            description="A description",
+            report_status=models.ReportStatusChoices.YES,
+            starts_at="2025-01-01",
+            ends_at="2026-01-01",
+        )
+        full_name = "Anders Andersson"
+        actor = models.Actor.objects.create(
+            created_by=current_user,
+            updated_by=current_user,
+            type=models.ActorTypeChoices.PERSON,
+            birth_date="1990-01-01",
+            birth_year="1990",
+            full_name=full_name,
+            first_name=full_name.split(" ")[0],
+            last_name=full_name.split(" ")[1],
+            sex=models.SexChoices.UNDISCLOSED,
+            email="",
+            description="",
+        )
+        with self.assertRaises(ValidationError):
+            self.command._apply_relations(
+                lic,
+                [(
+                    actor,
+                    models.LicenseRoleChoices.ASSOCIATE_RINGER,
+                    "001"
+                )],
+                True
+            )
+    
     def test_handle_import_same_data(self):
         self.command.handle(
             loader=self._get_loader(),
@@ -578,16 +625,80 @@ class TestLoadData(TestCase):
                 lic_permission_type_names,
                 "No legacy permissions are assigned to licenses without a tegged description"
             )
+    
+    def test_load_legacy_associate_numbers_and_then_current_legacy_numbers(self):
+        default_data = self._get_default_loader_data()
+        markassyr = [
+            {**row, "Mednr": row["Mednr"][1:]}
+            for row in default_data["MarkAssYr"]
+        ]
+        medhj = [
+            {**row, "Mednr": row["Mednr"][1:]}
+            for row in default_data["Medhj"]
+        ]
+
+        self.command.handle(
+            loader=self._get_loader({
+                "Medhj": medhj,
+                "MarkAssYr": markassyr
+            }),
+            current_year=self.command.current_year,
+            allow_short_associate_numbers=True
+        )
+        relations = set([
+            (relation.license.sequence.license_number, relation.associate_number, relation.license.starts_at.year)
+            for relation in models.LicenseRelation.objects.all()
+            if len(relation.associate_number) == 3
+        ])
+        expected_legacy_relations = {
+            *{
+                (row["Mnr"], row["Mednr"], 1996 if row["Ar"] == "<97" else int(row["Ar"]))
+                for row in markassyr
+            },
+        }
+
+        self.assertEqual(
+            relations,
+            expected_legacy_relations
+        )
+
+        self.command.handle(
+            loader=self._get_loader(),
+            current_year=self.command.current_year+1,
+            update_historic_relations=True
+        )
+        expected_relations = {
+            *{
+                (row["Mnr"], row["Mednr"], 1996 if row["Ar"] == "<97" else int(row["Ar"]))
+                for row in default_data["MarkAssYr"]
+            },
+        }
+
+        updated_relations = set([
+            (relation.license.sequence.license_number, relation.associate_number, relation.license.starts_at.year)
+            for relation in models.LicenseRelation.objects.all()
+            if relation.associate_number[0] not in {"R", "A"}
+        ])
+        self.assertEqual(
+            updated_relations,
+            expected_relations
+        )
 
     def _get_license_dump(self):
         return [
             lic.dump()
             for lic in models.License.objects.exclude(version=0).order_by("id")
         ]
-    
+
     def _get_loader(self, data: dict = None):
         data = {} if data is None else data
         return DictLoader({
+            **self._get_default_loader_data(),
+            **data,
+        })
+
+    def _get_default_loader_data(self):
+        return {
             "Artlista": self.species_data,
             "Maerkare": [
                 {**lic, **ring}
@@ -598,8 +709,7 @@ class TestLoadData(TestCase):
             "Medhj": self.associate_ringer_data,
             "MarkAssYr": self.associate_ringer_year_data,
             "Tillstand": self.permit_data,
-            **data,
-        })
+        }
 
     def _dict_if_value(self, key: str, value):
         return {} if value is None else {key: value}

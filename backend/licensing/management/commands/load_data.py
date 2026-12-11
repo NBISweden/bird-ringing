@@ -59,6 +59,16 @@ class Command(BaseCommand):
         parser.add_argument(
             "--current_year", type=int, default=datetime.date.today().year
         )
+        parser.add_argument(
+            "--update_historic_relations",
+            action="store_true",
+            help="Rewrite the historic relations using the currently loaded data"
+        )
+        parser.add_argument(
+            "--allow_short_associate_numbers",
+            action="store_true",
+            help="Allow loading short associate number by ignoring full_clean on LicenseRelations"
+        )
 
         # default is to SKIP legacy permission creation from Maerkare columns,
         # we can refactor/remove this later
@@ -75,6 +85,8 @@ class Command(BaseCommand):
             else CSVLoader(options.get("path_format"))
         )
         self.current_year = options.get("current_year")
+        self.update_historic_relations = options.get("update_historic_relations")
+        allow_short_associate_numbers = options.get("allow_short_associate_numbers")
 
         # default skip legacy permissions unless explicitly included (can be refactored later)
         self.include_legacy_permissions = bool(options.get("include_legacy_permissions"))
@@ -102,7 +114,11 @@ class Command(BaseCommand):
             )
             associate_ringer_map = self.load_associate_ringers(loader.get_dict_list("Medhj"))
             relations = self.get_relations(ringer_license_entries, loader.get_dict_list("MarkAssYr"))
-            self.load_relations({**ringer_map, **associate_ringer_map}, relations)
+            self.load_relations(
+                {**ringer_map, **associate_ringer_map},
+                relations,
+                use_full_clean=not allow_short_associate_numbers
+            )
             for sequence_import in models.LicenseSequenceImport.objects.all():
                 current = sequence_import.item.current
                 (license_import, _created) = models.LicenseImport.objects.get_or_commit(
@@ -287,7 +303,7 @@ class Command(BaseCommand):
         return associate_ringer_map
 
     @log_action
-    def load_relations(self, actor_map: dict, relations: list):
+    def load_relations(self, actor_map: dict, relations: list, use_full_clean=True):
         grouped_relations = dict()
         for relation in relations:
             license_number, actor_key, role, associate_number, year = relation
@@ -302,12 +318,14 @@ class Command(BaseCommand):
             base_license.starts_at = self._replace_year(base_license.starts_at, year)
             base_license.ends_at = self._replace_year(base_license.ends_at, year + year_delta)
             base_license.save()
-            self._apply_relations(base_license, relations)
+            self._apply_relations(base_license, relations, use_full_clean)
             (license_import, created) = models.LicenseImport.objects.get_or_commit(
                 base_license,
                 f"commit-{year}",
                 utils.default_document_copy_policy
             )
+            if not created and self.update_historic_relations:
+                self._apply_relations(license_import.item, relations, use_full_clean)
 
     @log_action
     def get_relations(self, ringer_license_entries: list[dict], associate_ringer_year_entries: list[dict]):
@@ -490,12 +508,12 @@ class Command(BaseCommand):
                             f"provided={species_codes}"
                         )
 
-    def _apply_relations(self, lic, relations):
+    def _apply_relations(self, lic, relations, use_full_clean):
         if relations:
             current_user = self.get_current_user()
             lic.actors.all().delete()
             for actor, role, associate_number in relations:
-                models.LicenseRelation.objects.get_or_create(
+                relation, created = models.LicenseRelation.objects.get_or_create(
                     created_by=current_user,
                     updated_by=current_user,
                     license=lic,
@@ -503,6 +521,8 @@ class Command(BaseCommand):
                     associate_number=associate_number,
                     role=role,
                 )
+                if use_full_clean and created:
+                    relation.full_clean()
 
     def _parse_language(self, value: str | None):
         return {"SV": models.LanguageChoices.SV, "EN": models.LanguageChoices.EN}.get(
