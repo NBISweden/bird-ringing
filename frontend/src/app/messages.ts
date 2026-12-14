@@ -146,7 +146,7 @@ const pageTitles = {
   actorPageTitle: "Actor: {name}",
   actorCreationPageTitle: "Add actor",
   ringOrderCreationPageTitle: "Create pre-order",
-  ringOrdersListPageTitle: "Pre-orders",
+  ringOrdersListPageTitle: "Ring orders",
 };
 
 const messagesBase = {
@@ -368,8 +368,8 @@ const messagesBase = {
   permissionsHeading: "Permissions",
   permissionPropertyEditAriaLabel: 'Edit property "{label}"',
   permissionTypeEditAriaLabel: 'Edit permission type "{label}"',
-  ringOrderListHeading: "Orders",
-  ringOrderListOrderId: "Order",
+  ringOrderListHeading: "Ring orders",
+  ringOrderListOrderId: "Ring order",
   ringOrderListEmpty: "No orders yet.",
   ringOrderListLoadError: "Could not load orders.",
   ringOrderListStatus: "Status",

@@ -2,8 +2,8 @@ import { LocalizedTitle } from "@/components/LocalizedTitle";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Pre-orders",
-  description: "View a list of pre-orders",
+  title: "Ring orders",
+  description: "View a list of ring orders",
 };
 
 export default function Layout({
