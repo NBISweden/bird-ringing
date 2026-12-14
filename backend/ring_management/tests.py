@@ -142,6 +142,12 @@ class RingSequenceModelTests(RingTestData, TestCase):
         self.assertEqual(sequence.quantity, 100)
         self.assertEqual(sequence.status, RingSequenceStatusChoices.PRE_ORDER)
 
+    def test_ring_numbers_of_series_without_euring(self):
+        sequence = self.create_sequence(self.series_d4_other, 1, 100)
+
+        self.assertEqual(sequence.first_ring_number, "D   0001")
+        self.assertEqual(sequence.last_ring_number, "D   0100")
+
     def test_start_number_must_be_at_least_one(self):
         with self.assertRaises(ValidationError) as context:
             self.create_sequence(self.series_d4, 0, 10)
@@ -218,6 +224,10 @@ class RingSequenceModelTests(RingTestData, TestCase):
 class RingSeriesModelTests(RingTestData, TestCase):
     def setUp(self):
         self.create_ring_data(create_user("user", "pwd"))
+
+    def test_string_shows_formatted_ring_number(self):
+        self.assertEqual(str(self.series_d4_other), "D   0000")
+        self.assertEqual(str(self.series_d4), "D.....0000 (EURING)")
 
     def test_numbering_of_series_with_sequences_cannot_change(self):
         self.create_sequence(self.series_d4, 1, 100)
