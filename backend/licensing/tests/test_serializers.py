@@ -110,6 +110,28 @@ class TestSerializers(TestCase):
             updated_by=self.user,
         )
         relation_serializer.save(license=license)
+    
+    def test_license_actor_relation_serializer_with_bad_associate_number(self):
+        bad_data = {
+            "actor": {"id": self.actors[0].id},
+            "role": "ringer",
+            "associate_number": "001"
+        }
+        relation_serializer = LicenseActorRelationSerializer(
+            data=bad_data,
+            context=self._get_context()
+        )
+        result = None
+        try:
+            relation_serializer.is_valid(raise_exception=True)
+        except ValidationError as e:
+            result = e.get_codes()
+        
+        self.assertEqual(
+            result,
+            {'associate_number': ['min_length']},
+            "associate_number should raise a validation error"
+        )
 
     def test_license_serializer_success(self):
         license_serializer = LicenseSerializer(

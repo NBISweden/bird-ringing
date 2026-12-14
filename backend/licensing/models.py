@@ -576,10 +576,6 @@ class LicenseRelation(ChangeTracking):
             })
 
         return self.associate_number
-    
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
 
     @staticmethod
     def validate_associate_number(associate_number, license, actor):
