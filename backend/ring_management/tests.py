@@ -229,6 +229,15 @@ class RingSeriesModelTests(RingTestData, TestCase):
         self.assertEqual(str(self.series_d4_other), "D   0000")
         self.assertEqual(str(self.series_d4), "D.....0000 (EURING)")
 
+    def test_prefix_can_have_at_most_nine_characters(self):
+        series = self._create_series("ABCDEFGHJ", 1, is_euring=False)
+
+        self.assertEqual(series.format_ring_number(1), "ABCDEFGHJ1")
+        with self.assertRaises(ValidationError) as context:
+            self._create_series("ABCDEFGHJK", 1, is_euring=False)
+
+        self.assertIn("prefix", context.exception.message_dict)
+
     def test_numbering_of_series_with_sequences_cannot_change(self):
         self.create_sequence(self.series_d4, 1, 100)
 
