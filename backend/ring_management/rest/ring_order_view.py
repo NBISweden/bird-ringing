@@ -1,9 +1,10 @@
-from django.db.models import Prefetch
-from rest_framework import viewsets, filters
+from django.db.models import Prefetch, Q
+from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication, BasicAuthentication
 from licensing.rest.utils import DjangoProtectedModelPermissions, DynamicOrderingFilter, StandardResultsSetPagination
 from .common import RingOrderSerializer
 from .ring_sequence_view import ring_sequence_queryset
+from ring_management.models import RingSequence
 from ring_management.models import RingOrder
 
 
@@ -20,11 +21,34 @@ class RingOrderViewSet(viewsets.ModelViewSet):
         Prefetch("sequences", queryset=ring_sequence_queryset)
     )
     serializer_class = RingOrderSerializer
-    filter_backends = [filters.SearchFilter, DynamicOrderingFilter]
-    search_fields = [
-        "sequences__series__prefix",
-        "sequences__specification__name",
-    ]
+    filter_backends = [DynamicOrderingFilter]
     pagination_class = StandardResultsSetPagination
     allowed_ordering = DynamicOrderingFilter.include_reverse(["id", "created_at"])
     default_ordering = ["id"]
+
+    MAX_ORDER_ID = 2**31 - 1  # Postgres integer limit
+
+    def get_queryset(self):
+        search = self.request.query_params.get("search", "").strip()
+        if not search:
+            return super().get_queryset()
+        order_matches = Q(sequences__specification__name__iexact=search) | Q(
+            sequences__series__prefix__iexact=search
+        )
+        sequence_matches = Q(specification__name__iexact=search) | Q(
+            series__prefix__iexact=search
+        )
+        if search.isdecimal() and int(search) <= self.MAX_ORDER_ID:
+            order_matches |= Q(id=int(search))
+            # A matching order number shows all of that order's sequences
+            sequence_matches |= Q(order_id=int(search))
+        return (
+            RingOrder.objects.filter(order_matches)
+            .distinct()
+            .prefetch_related(
+                Prefetch(
+                    "sequences",
+                    queryset=ring_sequence_queryset.filter(sequence_matches),
+                )
+            )
+        )
