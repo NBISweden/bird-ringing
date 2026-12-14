@@ -622,6 +622,10 @@ export class Client {
     });
   }
 
+  async fetchRingOrder(orderId: number): Promise<RingOrder> {
+    return this._getJson<RingOrder>(`ring_order/${orderId}/`);
+  }
+
   private async _fetchResourceValue<T>(
     resource: "license_sequence" | "actor",
     valueId: string,

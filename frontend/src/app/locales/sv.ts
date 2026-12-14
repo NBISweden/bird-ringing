@@ -130,6 +130,9 @@ const modals = {
   licenseUpdateSuccessTitle: "Licens uppdaterad",
   licenseUpdateSuccessMessage: "Licensen har uppdaterats.",
   licenseUpdateErrorTitle: "Misslyckades att uppdatera licens",
+  ringOrderPdfErrorTitle: "Ett fel uppstod",
+  ringOrderPdfErrorMessage:
+    "Misslyckades att skapa pdf-filen med förbeställningen.",
 };
 
 const pageTitles = {
@@ -339,6 +342,10 @@ export const locale: TranslationMap = {
       true {<h>Inaktiva licenser:</h><box>{inactive_licenses}</box>}
       other {}
     }`,
+  createdAt: "Skapad {date}",
+  total: "Summa",
+  yes: "ja",
+  no: "nej",
 
   permissionTypesHeading: "Tillståndsstyper",
   permissionGlobalPropertiesHeading: "Globala egenskaper",
@@ -393,8 +400,12 @@ export const locale: TranslationMap = {
   ringOrderCreateSuccessMessage:
     "Förbeställning {id} har skapats med dessa sekvenser:",
   ringOrderCreateErrorTitle: "Kunde inte skapa förbeställningen",
+  ringOrderPdfTitle: "Översikt över förbeställningen",
+  ringOrderPdfSequencesTitle: "Sekvenser",
+  ringOrderPdfSpecificationsTitle: "Ringtyper",
+  ringOrderPdfDownload: "Skapa pdf",
   ringSequenceFormSeries: "Serie",
-  ringSequenceFormSpecification: "Ringtyp",
+  ringSequenceFormSpecification: "Förklaring av ringtyper",
   ringSequenceFormSpecificationHelp:
     "Typkod {typeCode}, {variant}, {material}. Diameter {diameter}, tjocklek {thickness}, höjd {height}, vikt {weight}.",
   ringSequenceFormStartNumber: "Startnummer",

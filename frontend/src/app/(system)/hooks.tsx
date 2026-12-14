@@ -7,7 +7,7 @@ import {
   useTransition,
 } from "react";
 import useSWRMutation from "swr/mutation";
-import { useClient, useModalsContext } from "./contexts";
+import { useClient, useModalsContext, AlertModal } from "./contexts";
 import { useTranslation } from "./internationalization";
 import {
   FormErrors,
@@ -322,4 +322,54 @@ export function useFormSubmission<T extends AnyFunc>(
     isSubmitting,
     reset,
   };
+}
+
+export function useDownloadRingOrderPdf() {
+  const { t } = useTranslation();
+  const client = useClient();
+  const modals = useModalsContext();
+  const [busy, setBusy] = useState(false);
+
+  const download = useCallback(
+    async (orderId: number) => {
+      setBusy(true);
+      try {
+        // Loaded on demand, so react-pdf isn't part of the normal page bundle
+        const [order, { pdf }, { RingOrderPdfDocument }] = await Promise.all([
+          client.fetchRingOrder(orderId),
+          import("@react-pdf/renderer"),
+          import("@/components/RingOrderPfdDocument"),
+        ]);
+        const generatedAt = new Date();
+        const blob = await pdf(
+          <RingOrderPdfDocument
+            order={order}
+            generatedAt={generatedAt}
+            t={t}
+          />,
+        ).toBlob();
+
+        const url = URL.createObjectURL(blob);
+        const date = generatedAt.toLocaleDateString("sv-SE"); // YYYY-MM-DD, local time
+        Object.assign(document.createElement("a"), {
+          href: url,
+          download: `ring-pre-order-${order.id}-${date}.pdf`,
+        }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {
+        modals.add(
+          AlertModal(
+            t("ringOrderPdfErrorTitle"),
+            <p className="mb-0">{t("ringOrderPdfErrorMessage")}</p>,
+            t("closeModal"),
+          ),
+        );
+      } finally {
+        setBusy(false);
+      }
+    },
+    [client, modals, t],
+  );
+
+  return { download, busy };
 }

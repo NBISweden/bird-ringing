@@ -133,6 +133,9 @@ const modals = {
   licenseUpdateSuccessTitle: "License updated",
   licenseUpdateSuccessMessage: "The license has been updated successfully",
   licenseUpdateErrorTitle: "Failed to update license",
+  ringOrderPdfErrorTitle: "An error occured",
+  ringOrderPdfErrorMessage:
+    "Failed to create the pdf-document of the pro-order.",
 };
 
 const pageTitles = {
@@ -340,6 +343,10 @@ const messagesBase = {
       true {<h>Inactive licenses:</h><box>{inactive_licenses}</box>}
       other {}
     }`,
+  createdAt: "Created at {date}",
+  total: "Total",
+  yes: "yes",
+  no: "no",
 
   permissionTypesHeading: "Permission types",
   permissionGlobalPropertiesHeading: "Global properties",
@@ -394,6 +401,10 @@ const messagesBase = {
   ringOrderCreateSuccessMessage:
     "Pre-order {id} has been created with these sequences:",
   ringOrderCreateErrorTitle: "Failed to create pre-order",
+  ringOrderPdfTitle: "Pre-Order Overview",
+  ringOrderPdfSequencesTitle: "Sequences",
+  ringOrderPdfSpecificationsTitle: "Ring type specifications",
+  ringOrderPdfDownload: "Create pdf",
   ringSequenceFormSeries: "Series",
   ringSequenceFormSpecification: "Ring type",
   ringSequenceFormSpecificationHelp:
