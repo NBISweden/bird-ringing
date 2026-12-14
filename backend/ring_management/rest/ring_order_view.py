@@ -4,7 +4,6 @@ from rest_framework.authentication import SessionAuthentication, BasicAuthentica
 from licensing.rest.utils import DjangoProtectedModelPermissions, DynamicOrderingFilter, StandardResultsSetPagination
 from .common import RingOrderSerializer
 from .ring_sequence_view import ring_sequence_queryset
-from ring_management.models import RingSequence
 from ring_management.models import RingOrder
 
 
