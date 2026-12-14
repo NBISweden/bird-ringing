@@ -646,37 +646,22 @@ export class Client {
     licenseNumber: string,
     file: File,
   ): Promise<void> {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const csrf = getCookie("csrftoken");
-    const url = new URL(
+    return this._uploadDocument(
       `license_sequence/${encodeURIComponent(licenseNumber)}/document-upload/`,
-      this._apiRoot,
+      file,
     );
-
-    const response = await fetch(url.href, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        Accept: "application/json",
-        ...(csrf ? { "X-CSRFToken": csrf } : {}),
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.detail);
-    }
   }
 
   async uploadActorDocument(actorId: string, file: File): Promise<void> {
+    return this._uploadDocument(`actor/${actorId}/document-upload/`, file);
+  }
+
+  private async _uploadDocument(path: string, file: File): Promise<void> {
     const formData = new FormData();
     formData.append("file", file);
 
     const csrf = getCookie("csrftoken");
-    const url = new URL(`actor/${actorId}/document-upload/`, this._apiRoot);
+    const url = new URL(path, this._apiRoot);
 
     const response = await fetch(url.href, {
       method: "POST",

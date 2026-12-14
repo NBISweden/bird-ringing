@@ -14,14 +14,13 @@ import {
 import { useSendLicenseEmailForActorsAction } from "../app/(system)/licenses/actions";
 import { useTranslation } from "@/app/(system)/internationalization";
 import { LicensePermissionItem } from "./LicensePermissionItem";
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useState } from "react";
 import { LicenseRelationsForm } from "./LicenseRelationsForm";
 import { LicensePermissionEntryForm } from "./LicensePermissionEntryForm";
 import { LicenseEntryForm, LicenseFormData } from "./LiceneseEntryForm";
 import { useFormSubmission, useLicenseValue } from "@/app/(system)/hooks";
 import { FieldErrors } from "./InputFields";
 import { Alert } from "./Alert";
-import Icon from "./Icon";
 import { EditSection } from "./EditSection";
 import { LicenseActorList } from "./LicenseActorList";
 import { LicenseSendActions } from "./LicenseSendActions";
