@@ -372,6 +372,10 @@ const messagesBase = {
   ringOrderListOrderId: "Order",
   ringOrderListEmpty: "No orders yet.",
   ringOrderListLoadError: "Could not load orders.",
+  ringOrderListStatus: "Status",
+  ringSequenceStatusPreOrder: "Pre-order",
+  ringSequenceStatusOrdered: "Ordered",
+  ringSequenceStatusInStock: "In stock",
   ringOrderCreateView: "Create pre-order",
   ringOrderFormAddTitle: "Create pre-order",
   ringOrderFormIntro:

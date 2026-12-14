@@ -14,7 +14,7 @@ import {
 } from "../common";
 import { useClient } from "../contexts";
 import { useDebouncedValue } from "../hooks";
-import { useTranslation } from "../internationalization";
+import { Translation, useTranslation } from "../internationalization";
 import { Pagination } from "@/components/Pagination";
 import { Alert } from "@/components/Alert";
 import Icon from "@/components/Icon";
@@ -59,6 +59,7 @@ function renderCell(
   key: RingOrderColumnId,
   order: RingOrder,
   sequence: RingSequence,
+  formatOption: Translation["formatOption"],
 ) {
   switch (key) {
     case "order":
@@ -78,7 +79,11 @@ function renderCell(
     case "quantity":
       return sequence.quantity;
     case "status":
-      return sequence.status;
+      return formatOption(sequence.status, {
+        pre_order: "ringSequenceStatusPreOrder",
+        ordered: "ringSequenceStatusOrdered",
+        in_stock: "ringSequenceStatusInStock",
+      });
   }
 }
 
@@ -150,7 +155,7 @@ function BaseListView({
   error?: unknown;
   params: URLSearchParams;
 }) {
-  const { t } = useTranslation();
+  const { t, formatOption } = useTranslation();
   const ordering = params.get("ordering") || "id";
 
   const columns: Record<RingOrderColumnId, ColumnProperties> = {
@@ -161,7 +166,7 @@ function BaseListView({
     sequence: { label: t("ringOrderCartSequence") },
     specification: { label: t("ringSequenceFormSpecification") },
     quantity: { label: t("ringSequenceFormQuantity") },
-    status: { label: "Status" },
+    status: { label: t("ringOrderListStatus") },
   };
   const columnKeys = Object.keys(columns) as RingOrderColumnId[];
 
@@ -241,7 +246,9 @@ function BaseListView({
             order.sequences.map((sequence) => (
               <tr key={sequence.id}>
                 {columnKeys.map((key) => (
-                  <td key={key}>{renderCell(key, order, sequence)}</td>
+                  <td key={key}>
+                    {renderCell(key, order, sequence, formatOption)}
+                  </td>
                 ))}
               </tr>
             )),

@@ -371,6 +371,10 @@ export const locale: TranslationMap = {
   ringOrderListOrderId: "Förbeställning",
   ringOrderListEmpty: "Inga förbeställningar än.",
   ringOrderListLoadError: "Kunde inte ladda förbeställningarna.",
+  ringOrderListStatus: "Status",
+  ringSequenceStatusPreOrder: "Förbeställd",
+  ringSequenceStatusOrdered: "Beställd",
+  ringSequenceStatusInStock: "I lager",
   ringOrderCreateView: "Skapa förbeställning",
   ringOrderFormAddTitle: "Skapa förbeställning",
   ringOrderFormIntro:
