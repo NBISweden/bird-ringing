@@ -382,7 +382,7 @@ export const locale: TranslationMap = {
   ringOrderFilterDescription:
     "Filtrera ringbeställningar efter serie, ringtyp eller andra kriterier.",
   ringOrderFilterLabel: "Filtrera",
-  ringOrderFilterPlaceholder: "Serie, Ringtyp",
+  ringOrderFilterPlaceholder: "Serie, ID för ringbeställning, Ringtyp",
   ringOrderLoadError: "Kunde inte ladda ringserier och ringtyper.",
   ringOrderCartSequence: "Sekvens",
   ringOrderCartActions: "Åtgärder",

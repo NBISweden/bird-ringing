@@ -383,7 +383,7 @@ const messagesBase = {
   ringOrderFilterDescription:
     "Filter ring orders by series, ring type, or other criteria.",
   ringOrderFilterLabel: "Filter",
-  ringOrderFilterPlaceholder: "Series, Ring type",
+  ringOrderFilterPlaceholder: "Series, Ring order ID, Ring type",
   ringOrderLoadError: "Could not load ring series and ring types.",
   ringOrderCartSequence: "Sequence",
   ringOrderCartActions: "Actions",
