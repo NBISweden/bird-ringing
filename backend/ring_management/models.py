@@ -2,6 +2,7 @@ from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from bird_ringing.models import ChangeTracking
+from . import ring_number
 
 
 class NamedEntity(models.Model):
@@ -109,7 +110,9 @@ class RingSeries(ChangeTracking):
         return f"{ring_num}{props_str}"
 
     def format_ring_number(self, number: int) -> str:
-        return f"{self.prefix}{str(number).zfill(self.number_of_digits)}"
+        return ring_number.format_ring_number(
+            self.prefix, self.number_of_digits, self.is_euring, number
+        )
 
 
 class RingSequenceStatusChoices(models.IntegerChoices):

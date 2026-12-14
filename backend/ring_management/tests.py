@@ -77,8 +77,8 @@ class RingSequenceModelTests(RingTestData, TestCase):
     def test_ring_numbers_and_quantity(self):
         sequence = self.create_sequence(self.series_d4, 1, 100)
 
-        self.assertEqual(sequence.first_ring_number, "D0001")
-        self.assertEqual(sequence.last_ring_number, "D0100")
+        self.assertEqual(sequence.first_ring_number, "D.....0001")
+        self.assertEqual(sequence.last_ring_number, "D.....0100")
         self.assertEqual(sequence.quantity, 100)
         self.assertEqual(sequence.status, RingSequenceStatusChoices.PRE_ORDER)
 
@@ -103,7 +103,7 @@ class RingSequenceModelTests(RingTestData, TestCase):
     def test_end_number_filling_all_digits_is_valid(self):
         sequence = self.create_sequence(self.series_d4, 9000, 9999)
 
-        self.assertEqual(sequence.last_ring_number, "D9999")
+        self.assertEqual(sequence.last_ring_number, "D.....9999")
 
     def test_overlap_with_existing_sequence_is_rejected(self):
         self.create_sequence(self.series_d4, 1, 100)
@@ -419,13 +419,13 @@ class RingOrderRestTests(RingTestData, TestCase):
         self.assertEqual(len(created["sequences"]), 2)
 
         first, second = created["sequences"]
-        self.assertEqual(first["first_ring_number"], "D0001")
-        self.assertEqual(first["last_ring_number"], "D0100")
+        self.assertEqual(first["first_ring_number"], "D.....0001")
+        self.assertEqual(first["last_ring_number"], "D.....0100")
         self.assertEqual(first["end_number"], 100)
         self.assertEqual(first["quantity"], 100)
         self.assertEqual(first["status"], "pre_order")
-        self.assertEqual(second["first_ring_number"], "D00001")
-        self.assertEqual(second["last_ring_number"], "D10000")
+        self.assertEqual(second["first_ring_number"], "D....00001")
+        self.assertEqual(second["last_ring_number"], "D....10000")
 
         order = RingOrder.objects.get(pk=created["id"])
         self.assertEqual(order.sequences.count(), 2)
