@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.forms.models import inlineformset_factory
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from licensing.tests.utils import create_user
@@ -16,6 +16,7 @@ from ring_management.models import (
     RingSequence,
     RingSequenceStatusChoices,
 )
+from ring_management.ring_number import format_ring_number
 
 
 class RingTestData:
@@ -68,6 +69,65 @@ class RingTestData:
             end_number=end_number,
             **self.tracking,
         )
+
+
+class RingNumberFormatTests(SimpleTestCase):
+    def assert_formatted(self, cases):
+        for prefix, number_of_digits, is_euring, number, expected in cases:
+            with self.subTest(
+                prefix=prefix,
+                number_of_digits=number_of_digits,
+                is_euring=is_euring,
+                number=number,
+            ):
+                self.assertEqual(
+                    format_ring_number(prefix, number_of_digits, is_euring, number),
+                    expected,
+                )
+
+    def test_prefix_starting_with_letter_is_kept_to_the_left(self):
+        self.assert_formatted([
+            ("DD", 4, False, 1234, "DD  1234"),
+            ("ABC", 3, False, 123, "ABC  123"),
+            ("D", 4, False, 50, "D   0050"),
+            ("ÅB", 4, False, 12, "ÅB  0012"),
+        ])
+
+    def test_prefix_starting_with_digit_is_adjusted_to_the_right(self):
+        self.assert_formatted([
+            ("1EG", 5, False, 12345, "1EG12345"),
+            ("2D", 3, False, 1, "   2D001"),
+            ("1D", 4, False, 1, "  1D0001"),
+        ])
+
+    def test_empty_prefix_is_adjusted_to_the_right(self):
+        self.assert_formatted([
+            ("", 4, False, 1234, "    1234"),
+            ("", 7, False, 7654321, " 7654321"),
+        ])
+
+    def test_euring_is_padded_with_periods_to_ten_characters(self):
+        self.assert_formatted([
+            ("D", 4, True, 50, "D.....0050"),
+            ("KA", 5, True, 1, "KA...00001"),
+            ("1D", 4, True, 1, "....1D0001"),
+            ("", 8, True, 1, "..00000001"),
+            ("ÅB", 4, True, 12, "ÅB....0012"),
+        ])
+
+    def test_ring_number_not_fitting_eight_characters_is_padded_to_ten(self):
+        self.assert_formatted([
+            ("DD", 7, False, 1234567, "DD 1234567"),
+            ("DD", 8, False, 12345678, "DD12345678"),
+            ("", 9, False, 1, " 000000001"),
+        ])
+
+    def test_ring_number_not_fitting_any_width_is_not_padded(self):
+        self.assert_formatted([
+            ("D", 12, False, 1, "D000000000001"),
+            ("1D", 9, False, 1, "1D000000001"),
+            ("D", 10, True, 1, "D0000000001"),
+        ])
 
 
 class RingSequenceModelTests(RingTestData, TestCase):
