@@ -201,8 +201,7 @@ function ActorViewBase() {
               {data.actor_documents.map((doc, i) => (
                 <li className="list-group-item" key={i}>
                   <div className="row align-items-center g-1">
-                    <div className="col-12 col-md-3">{doc.id}</div>
-                    <div className="col-12 col-md-3">
+                    <div className="col-12 col-md-8">
                       <span className="text-muted small me-2">
                         {t("documentReference")}
                       </span>
