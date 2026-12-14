@@ -96,7 +96,7 @@ class RingSeries(ChangeTracking):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        ring_num = f"{self.prefix}{"".zfill(self.number_of_digits)}"
+        ring_num = self.format_ring_number(0)
         props = [
             p
             for p in [
