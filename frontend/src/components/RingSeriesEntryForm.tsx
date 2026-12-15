@@ -74,7 +74,13 @@ export function RingSeriesEntryForm({
 }) {
   const { t, format } = useTranslation();
   const [prefix, setPrefix] = useState("");
-  const [numberOfDigits, setNumberOfDigits] = useState("");
+  // Until the user enters a number of digits, it fills the ring number up to
+  // the maximum length, to encourage 10 character ring numbers.
+  const [enteredNumberOfDigits, setNumberOfDigits] = useState<string | null>(
+    null,
+  );
+  const numberOfDigits =
+    enteredNumberOfDigits ?? String(MAX_RING_NUMBER_LENGTH - prefix.length);
   const [isEuring, setIsEuring] = useState(false);
   const [hasWebAddress, setHasWebAddress] = useState(false);
   const [colorId, setColorId] = useState<number | "">("");
