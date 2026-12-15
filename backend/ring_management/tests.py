@@ -26,22 +26,29 @@ class RingTestData:
 
     def create_ring_data(self, user):
         self.tracking = {"created_by": user, "updated_by": user}
-        self.specification = RingSpecification.objects.create(
-            name="Ring type A",
-            type_code=RingTypeCode.objects.create(name="0.5"),
-            variant=RingVariant.objects.create(name="Closed"),
-            material=RingMaterial.objects.create(name="Aluminium"),
-            diameter=2.0,
-            thickness=0.3,
-            height=4.0,
-            weight=0.05,
-            **self.tracking,
+        self.specification = self._create_specification(
+            "Ring type A", "0.5", "Closed", "Aluminium", 2.0, 0.3, 4.0, 0.05
         )
         self.series_d4 = self._create_series("D", 4, is_euring=True)
         # Prints the same ring numbers as series_d4
         self.series_d4_other = self._create_series("D", 4, is_euring=False)
         self.series_d5 = self._create_series("D", 5, is_euring=True)
         self.order = RingOrder.objects.create(**self.tracking)
+
+    def _create_specification(
+        self, name, type_code, variant, material, diameter, thickness, height, weight
+    ):
+        return RingSpecification.objects.create(
+            name=name,
+            type_code=RingTypeCode.objects.get_or_create(name=type_code)[0],
+            variant=RingVariant.objects.get_or_create(name=variant)[0],
+            material=RingMaterial.objects.get_or_create(name=material)[0],
+            diameter=diameter,
+            thickness=thickness,
+            height=height,
+            weight=weight,
+            **self.tracking,
+        )
 
     def _create_series(self, prefix, number_of_digits, is_euring):
         return RingSeries.objects.create(
@@ -278,21 +285,6 @@ class RingSpecificationRestTests(RingTestData, TestCase):
         self.assertEqual(
             [s["name"] for s in response.json()],
             ["Ring type E", "Ring type D", "Ring type C", "Ring type B", "Ring type A"],
-        )
-
-    def _create_specification(
-        self, name, type_code, variant, material, diameter, thickness, height, weight
-    ):
-        return RingSpecification.objects.create(
-            name=name,
-            type_code=RingTypeCode.objects.get_or_create(name=type_code)[0],
-            variant=RingVariant.objects.get_or_create(name=variant)[0],
-            material=RingMaterial.objects.get_or_create(name=material)[0],
-            diameter=diameter,
-            thickness=thickness,
-            height=height,
-            weight=weight,
-            **self.tracking,
         )
 
 
