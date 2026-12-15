@@ -402,10 +402,10 @@ export const locale: TranslationMap = {
   ringOrderCreateErrorTitle: "Kunde inte skapa förbeställningen",
   ringOrderPdfTitle: "Översikt över förbeställningen",
   ringOrderPdfSequencesTitle: "Sekvenser",
-  ringOrderPdfSpecificationsTitle: "Ringtyper",
+  ringOrderPdfSpecificationsTitle: "Förklaring av ringtyper",
   ringOrderPdfDownload: "Skapa pdf",
   ringSequenceFormSeries: "Serie",
-  ringSequenceFormSpecification: "Förklaring av ringtyper",
+  ringSequenceFormSpecification: "Ringtyp",
   ringSequenceFormSpecificationHelp:
     "Typkod {typeCode}, {variant}, {material}. Diameter {diameter}, tjocklek {thickness}, höjd {height}, vikt {weight}.",
   ringSequenceFormStartNumber: "Startnummer",
