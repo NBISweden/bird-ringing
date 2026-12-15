@@ -199,7 +199,10 @@ export function RingSeriesEntryForm({
             className="font-monospace"
             maxLength={MAX_PREFIX_LENGTH}
             value={prefix}
-            onChange={(e) => setPrefix(e.target.value.toUpperCase())}
+            onChange={(e) =>
+              // Blanks and periods are padding, which the formatting adds
+              setPrefix(e.target.value.replace(/[\s.]/g, ""))
+            }
           />
         </VerticalField>
         <VerticalField
