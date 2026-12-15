@@ -2,7 +2,7 @@ import { FieldValidationError } from "@/app/(system)/client";
 import {
   formatRingNumber,
   FormErrors,
-  getRingNumberLength,
+  parsePositiveInteger,
   RingColor,
   RingSeriesInput,
 } from "@/app/(system)/common";
@@ -30,27 +30,35 @@ function findDiscouragedCharacters(value: string): string[] {
   return [...new Set(matches)].sort();
 }
 
-type ParsedPrefix =
-  | { prefix: string; numberOfDigits: number }
-  | { error: "blanks" | "length" };
+const MAX_PREFIX_LENGTH = 9;
+const MAX_RING_NUMBER_LENGTH = 10;
 
-// The prefix is entered with its blanks (or periods for EURING) and the
-// digits fill the rest of the ring number.
-function parsePrefix(value: string, isEuring: boolean): ParsedPrefix {
-  const prefix = value.replace(/^[ .]+|[ .]+$/g, "");
-  const leading = value.length - value.replace(/^[ .]+/, "").length;
-  const trailing = value.length - value.replace(/[ .]+$/, "").length;
-  if (
-    prefix &&
-    (/[ .]/.test(prefix) ||
-      (/^\p{L}/u.test(prefix) ? leading > 0 : trailing > 0))
-  ) {
-    return { error: "blanks" };
+type SeriesErrors = {
+  prefix?: "characters" | "digitsOnly";
+  number_of_digits?: "invalid" | "tooLong";
+};
+
+type ParsedSeries =
+  | { prefix: string; numberOfDigits: number }
+  | { errors: SeriesErrors };
+
+// The prefix is entered without padding and may be empty, but it can't be
+// digits only. Ring numbers with digits only have an empty prefix.
+function parseSeries(prefix: string, digits: string): ParsedSeries {
+  const errors: SeriesErrors = {};
+  if (!/^[\p{L}0-9]*$/u.test(prefix)) {
+    errors.prefix = "characters";
+  } else if (/^[0-9]+$/.test(prefix)) {
+    errors.prefix = "digitsOnly";
   }
-  const numberOfDigits =
-    getRingNumberLength({ is_euring: isEuring }) - value.length;
-  if (numberOfDigits < 1) {
-    return { error: "length" };
+  const numberOfDigits = parsePositiveInteger(digits);
+  if (numberOfDigits === null) {
+    errors.number_of_digits = "invalid";
+  } else if (prefix.length + numberOfDigits > MAX_RING_NUMBER_LENGTH) {
+    errors.number_of_digits = "tooLong";
+  }
+  if (numberOfDigits === null || errors.prefix || errors.number_of_digits) {
+    return { errors };
   }
   return { prefix, numberOfDigits };
 }
@@ -66,18 +74,19 @@ export function RingSeriesEntryForm({
 }) {
   const { t, format } = useTranslation();
   const [prefix, setPrefix] = useState("");
+  const [numberOfDigits, setNumberOfDigits] = useState("");
   const [isEuring, setIsEuring] = useState(false);
   const [hasWebAddress, setHasWebAddress] = useState(false);
   const [colorId, setColorId] = useState<number | "">("");
   const [errors, setErrors] = useState<FormErrors | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const parsed = parsePrefix(prefix, isEuring);
+  const parsed = parseSeries(prefix, numberOfDigits);
   const discouragedCharacters = findDiscouragedCharacters(prefix);
 
   const fieldErrors = Object.fromEntries(
     Object.entries(errors?.fields || {}).map(([field, messages]) => [
-      `${fieldIdPrefix}${field === "number_of_digits" ? "prefix" : field}`,
+      `${fieldIdPrefix}${field}`,
       messages,
     ]),
   );
@@ -86,16 +95,31 @@ export function RingSeriesEntryForm({
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        if ("error" in parsed) {
+        if ("errors" in parsed) {
+          const { prefix: prefixError, number_of_digits: digitsError } =
+            parsed.errors;
           setErrors({
             fields: {
-              prefix: [
-                parsed.error === "blanks"
-                  ? t("ringSeriesFormPrefixBlanks")
-                  : t("ringSeriesFormPrefixTooLong", {
-                      length: getRingNumberLength({ is_euring: isEuring }) - 1,
-                    }),
-              ],
+              ...(prefixError
+                ? {
+                    prefix: [
+                      prefixError === "characters"
+                        ? t("ringSeriesFormPrefixCharacters")
+                        : t("ringSeriesFormPrefixDigitsOnly"),
+                    ],
+                  }
+                : {}),
+              ...(digitsError
+                ? {
+                    number_of_digits: [
+                      digitsError === "invalid"
+                        ? t("ringSeriesFormNumberOfDigitsInvalid")
+                        : t("ringSeriesFormRingNumberTooLong", {
+                            length: MAX_RING_NUMBER_LENGTH,
+                          }),
+                    ],
+                  }
+                : {}),
             },
             nonField: [],
           });
@@ -163,13 +187,26 @@ export function RingSeriesEntryForm({
               </span>
             </>
           }
-          required
         >
           <TextInput
             type="text"
             className="font-monospace"
+            maxLength={MAX_PREFIX_LENGTH}
             value={prefix}
             onChange={(e) => setPrefix(e.target.value.toUpperCase())}
+          />
+        </VerticalField>
+        <VerticalField
+          label={t("ringSeriesFormNumberOfDigits")}
+          id={`${fieldIdPrefix}number_of_digits`}
+          required
+        >
+          <TextInput
+            type="number"
+            min={1}
+            step={1}
+            value={numberOfDigits}
+            onChange={(e) => setNumberOfDigits(e.target.value)}
           />
         </VerticalField>
         <div className="form-check mb-2">
@@ -202,7 +239,7 @@ export function RingSeriesEntryForm({
             {t("ringSeriesFormHasWebAddress")}
           </label>
         </div>
-        {"error" in parsed ? null : (
+        {"errors" in parsed ? null : (
           <p className="mb-3">
             {format("ringSeriesFormPreview", {
               ringNumber: (

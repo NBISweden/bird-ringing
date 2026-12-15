@@ -440,11 +440,15 @@ export const locale: TranslationMap = {
   ringSeriesFormAdd: "Skapa serie",
   ringSeriesFormCancel: "Avbryt",
   ringSeriesFormPrefixHelp:
-    "Ta med mellanslagen, eller punkterna för EURING. Ett prefix som börjar med en bokstav har mellanslagen efter sig, andra prefix har dem före sig. Siffrorna fyller ut resten av de 8 tecknen, eller 10 för EURING.",
-  ringSeriesFormPrefixBlanks:
-    "Ett prefix som börjar med en bokstav har mellanslagen efter sig, andra prefix har dem före sig. Prefixet får inte innehålla mellanslag.",
-  ringSeriesFormPrefixTooLong:
-    "Prefixet får vara högst {length} tecken inklusive mellanslag, så att minst en siffra återstår.",
+    "Endast bokstäver och siffror, utan mellanslag eller punkter. Lämna tomt för ringnummer med enbart siffror.",
+  ringSeriesFormPrefixCharacters:
+    "Prefixet får bara innehålla bokstäver och siffror.",
+  ringSeriesFormPrefixDigitsOnly:
+    "Prefixet får inte bestå av enbart siffror. Lämna det tomt för ringnummer med enbart siffror.",
+  ringSeriesFormNumberOfDigits: "Antal siffror",
+  ringSeriesFormNumberOfDigitsInvalid: "Ange ett heltal som är minst 1.",
+  ringSeriesFormRingNumberTooLong:
+    "Prefixet och siffrorna får tillsammans vara högst {length} tecken.",
   ringSeriesFormPrefixDiscouraged:
     "Prefixet ska inte innehålla tecken som lätt kan förväxlas med andra: {characters}",
   ringSeriesFormPreview:
