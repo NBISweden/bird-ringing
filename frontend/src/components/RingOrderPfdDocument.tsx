@@ -186,25 +186,25 @@ export function RingOrderPdfDocument({ order, generatedAt, t }: Props) {
     {
       header: t("ringSpecificationDiameter"),
       width: "15%",
-      value: (s) => s.diameter.toString(),
+      value: (s) => s.diameter.toString() + " mm",
       right: true,
     },
     {
       header: t("ringSpecificationThickness"),
       width: "15%",
-      value: (s) => s.thickness.toString(),
+      value: (s) => s.thickness.toString() + " mm",
       right: true,
     },
     {
       header: t("ringSpecificationHeight"),
       width: "15%",
-      value: (s) => s.height.toString(),
+      value: (s) => s.height.toString() + " mm",
       right: true,
     },
     {
       header: t("ringSpecificationWeight"),
       width: "15%",
-      value: (s) => s.weight.toString(),
+      value: (s) => s.weight.toString() + " g",
       right: true,
     },
   ];
