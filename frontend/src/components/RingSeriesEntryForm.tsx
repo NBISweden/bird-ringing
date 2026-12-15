@@ -21,7 +21,7 @@ const fieldIdPrefix = "ring-series-";
 
 // The match pattern follows a guide from International Ornithologists’ Union,
 // provided by the Bird Ringing Center Sweden
-const DISCOURAGED_CHARACTER = /[^ACEHJKLMNPTUVXY0-9 .]/g;
+const DISCOURAGED_CHARACTER = /[^ACEHJKLMNPTUVXY0-9]/g;
 
 // The Set will remove duplicates. The sorting ensures that the warning text
 // doesn't change when entering different letters but stays stable while typing.
