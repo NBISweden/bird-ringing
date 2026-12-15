@@ -503,20 +503,19 @@ class Command(BaseCommand):
                         )
 
     def _apply_relations(self, lic, relations, use_full_clean):
-        if relations:
-            current_user = self.get_current_user()
-            lic.actors.all().delete()
-            for actor, role, associate_number in relations:
-                relation, created = models.LicenseRelation.objects.get_or_create(
-                    created_by=current_user,
-                    updated_by=current_user,
-                    license=lic,
-                    actor=actor,
-                    associate_number=associate_number,
-                    role=role,
-                )
-                if use_full_clean and created:
-                    relation.full_clean()
+        current_user = self.get_current_user()
+        lic.actors.all().delete()
+        for actor, role, associate_number in relations:
+            relation, created = models.LicenseRelation.objects.get_or_create(
+                created_by=current_user,
+                updated_by=current_user,
+                license=lic,
+                actor=actor,
+                associate_number=associate_number,
+                role=role,
+            )
+            if use_full_clean and created:
+                relation.full_clean()
 
     def _parse_language(self, value: str | None):
         return {"SV": models.LanguageChoices.SV, "EN": models.LanguageChoices.EN}.get(
