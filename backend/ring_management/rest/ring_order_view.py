@@ -37,10 +37,16 @@ class RingOrderViewSet(viewsets.ModelViewSet):
         sequence_matches = Q(specification__name__iexact=search) | Q(
             series__prefix__iexact=search
         )
-        if search.isdecimal() and int(search) <= self.MAX_ORDER_ID:
-            order_matches |= Q(id=int(search))
-            # A matching order number shows all of that order's sequences
-            sequence_matches |= Q(order_id=int(search))
+        if search.isdecimal():
+            try:
+                order_id = int(search)
+            except ValueError:
+                order_id = None
+
+            if order_id is not None and order_id <= self.MAX_ORDER_ID:
+                order_matches |= Q(id=order_id)
+                sequence_matches |= Q(order_id=order_id) 
+        
         return (
             RingOrder.objects.filter(order_matches)
             .distinct()
