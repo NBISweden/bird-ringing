@@ -1,6 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { useTranslation } from "../app/(system)/internationalization";
-// import { buildRingOrderPdfData } from "./RingOrderPdfButton";
 import type { RingOrder } from "@/app/(system)/common";
 import { formatRingSequence } from "@/components/RingSequenceEntryForm";
 
@@ -87,7 +86,7 @@ function Table<T>({ columns, items }: { columns: Column<T>[]; items: T[] }) {
 
   return (
     <View>
-      <View style={styles.headerRow}>
+      <View style={styles.headerRow} fixed>
         {columns.map((column, i) => (
           <Text key={i} style={cellStyle(column)}>
             {column.header}
@@ -155,11 +154,6 @@ export function RingOrderPdfDocument({ order, generatedAt, t }: Props) {
       value: (r) => r.series.color?.name ?? "–",
     },
     {
-      header: t("ringSeriesFormIsEuring"),
-      width: "7%",
-      value: (r) => yesNo(r.series.is_euring),
-    },
-    {
       header: t("ringSeriesFormHasWebAddress"),
       width: "6%",
       value: (r) => yesNo(r.series.has_web_address),
@@ -223,8 +217,8 @@ export function RingOrderPdfDocument({ order, generatedAt, t }: Props) {
           {t("total")}: {data.total.toString()}
         </Text>
 
-        <View style={styles.specifications} wrap={false}>
-          <Text style={styles.sectionTitle}>
+        <View style={styles.specifications}>
+          <Text style={styles.sectionTitle} minPresenceAhead={150}>
             {t("ringOrderPdfSpecificationsTitle")}
           </Text>
           <Table columns={specificationColumns} items={data.specifications} />
