@@ -128,7 +128,7 @@ export default function Sidebar({
                 <li key={index} className="nav-item">
                   <Link
                     href={ni.href}
-                    className={`nav-link ${isActive ? "active" : ""} ${isEnabled ? "" : "disabled"} ${ni.type === "subitem" ? "ms-4" : ""} d-flex align-items-center`}
+                    className={`nav-link ${isActive ? "active" : ""} ${isEnabled ? "" : "disabled"} ${ni.type === "subitem" && !collapsed ? "ms-4" : ""} d-flex align-items-center`}
                   >
                     <i className={`bi ${ni.icon} fs-5 me-2`}></i>
                     <span className="nav-label">
