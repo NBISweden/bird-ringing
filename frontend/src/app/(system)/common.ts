@@ -23,6 +23,7 @@ export type ActorBase = {
   country: string;
   updated_at: string;
   description: string;
+  actor_documents: ActorDocument[];
 };
 
 export type ActorListItem = ActorBase & {
@@ -203,6 +204,12 @@ export type LicenseDocument = {
   actor: string;
   actor_id: number;
   type: string;
+  reference: string;
+};
+
+export type ActorDocument = {
+  id: number;
+  actor_id: number;
   reference: string;
 };
 

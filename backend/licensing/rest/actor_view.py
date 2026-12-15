@@ -1,11 +1,13 @@
 import logging
-from rest_framework import serializers, viewsets, filters
-from django.db import models
+from rest_framework import serializers, viewsets, filters, status
+from django.db import models, transaction
 from django.db.models.functions import Coalesce, NullIf, Trim
 from django.contrib.postgres.aggregates import StringAgg
 from rest_framework.authentication import SessionAuthentication, BasicAuthentication
+from rest_framework.parsers import MultiPartParser
 from licensing.models import (
     Actor,
+    ActorDocument,
     ActorTypeChoices,
     SexChoices,
     LanguageChoices,
@@ -19,9 +21,15 @@ from .utils import (
     DjangoProtectedModelPermissions, 
     DynamicOrderingFilter, 
     IdSelectionFilter, 
-    StandardResultsSetPagination
+    StandardResultsSetPagination,
+    detect_content_type,
 )
 
+from django.shortcuts import get_object_or_404
+from django.http import FileResponse
+from rest_framework.response import Response
+from rest_framework.decorators import action
+from io import BytesIO
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +61,13 @@ class ActorLicenseRelationSerializer(serializers.ModelSerializer):
             return license_communication.get_type_display()
         return None
 
+class ActorDocumentSerializer(serializers.ModelSerializer):
+    actor = serializers.CharField(source="actor.full_name", read_only=True)
+    actor_id = serializers.IntegerField(source="actor.id", read_only=True)
+
+    class Meta:
+        model = ActorDocument
+        fields=["id", "actor", "actor_id", "reference"]
 
 class ActorSerializer(serializers.ModelSerializer):
     type = NameBasedChoiceField(choices=ActorTypeChoices)
@@ -61,6 +76,7 @@ class ActorSerializer(serializers.ModelSerializer):
     license_relations = ActorLicenseRelationSerializer(
         many=True, read_only=True
     )
+    actor_documents = ActorDocumentSerializer(many=True, read_only=True)
     created_by = serializers.HiddenField(default=serializers.CurrentUserDefault())
     updated_by = serializers.HiddenField(default=serializers.CurrentUserDefault())
 
@@ -86,6 +102,7 @@ class ActorSerializer(serializers.ModelSerializer):
             "city",
             "country",
             "description",
+            "actor_documents",
             "license_relations",
             "updated_at",
             "created_by",
@@ -195,3 +212,74 @@ class ActorViewSet(viewsets.ModelViewSet, ValueListMixin):
         if self.action == "retrieve":
             return ActorDetailSerializer
         return super().get_serializer_class()
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path=r"document-download/(?P<document_id>[0-9]+)"
+    )
+    def document_download(self, request, pk=None, document_id=None):
+        actor = self.get_object()
+        document = get_object_or_404(
+            actor.actor_documents.all(),
+            pk=document_id,
+        )
+
+        if not document.data:
+            return Response(
+                {"detail": "Document is missing file data."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        file_data = bytes(document.data)
+        content_type = detect_content_type(file_data)
+
+        return FileResponse(
+            BytesIO(file_data),
+            as_attachment=False,
+            filename=document.reference or f"document-{document.pk}",
+            content_type=content_type,
+        )
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="document-upload",
+        parser_classes=[MultiPartParser],
+    )
+    def document_upload(self, request, pk=None):
+        actor = self.get_object()
+
+        uploaded_file = request.FILES.get("file")
+
+        if uploaded_file is None:
+            return Response(
+                {"detail": "No file provided."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        file_data = uploaded_file.read()
+
+        if detect_content_type(file_data) is None:
+            return Response(
+                {"detail": "Only PDF, JPEG and PNG files are supported."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            document = ActorDocument.objects.create(
+                actor=actor,
+                reference=uploaded_file.name,
+                data=file_data,
+                created_by=request.user,
+                updated_by=request.user,
+            )
+
+        return Response(
+            {
+                "id": document.id,
+                "actor_id": document.actor_id,
+                "reference": document.reference,
+            },
+            status=status.HTTP_201_CREATED,
+        )

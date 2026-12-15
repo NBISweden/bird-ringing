@@ -6,6 +6,17 @@ from rest_framework.response import Response
 from rest_framework.permissions import DjangoModelPermissions
 from collections import OrderedDict
 
+# Detect content type for files by looking for the s.c magic number(or file signature)
+# See https://growingswe.com/blog/file-formats
+def detect_content_type(data: bytes) -> str | None:
+    if data.startswith(b"%PDF-"):
+        return "application/pdf"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    return None
+
 class NameBasedChoiceField(serializers.Field):
     def __init__(self, choices, **kwargs):
         self.choices = choices
