@@ -222,11 +222,15 @@ class IdSelectionFilter(filters.BaseFilterBackend):
 class DynamicOrderingFilter(filters.BaseFilterBackend):
     """
     Filter that allows dynamic user controlled ordering
+
+    The view's ordering_tiebreaker, e.g. ["pk"], is always applied last, so
+    that rows with equal values keep a stable order whichever ordering is used.
     """
 
     def filter_queryset(self, request, queryset, view):
         default_ordering = getattr(view, "default_ordering", [])
         base_allowed_ordering = getattr(view, "allowed_ordering", [])
+        ordering_tiebreaker = getattr(view, "ordering_tiebreaker", [])
         allowed_ordering = set(base_allowed_ordering)
         order_by = [
             o
@@ -234,7 +238,7 @@ class DynamicOrderingFilter(filters.BaseFilterBackend):
             if o in allowed_ordering
         ]
         order_by = order_by if len(order_by) > 0 else default_ordering
-        return queryset.order_by(*order_by)
+        return queryset.order_by(*order_by, *ordering_tiebreaker)
 
     @staticmethod
     def include_reverse(items: list[str]):

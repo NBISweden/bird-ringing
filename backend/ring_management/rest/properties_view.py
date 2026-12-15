@@ -48,7 +48,8 @@ class RingColorViewSet(viewsets.ModelViewSet):
     allowed_ordering = DynamicOrderingFilter.include_reverse(
         ["name"]
     )
-    default_ordering = ["name", "pk"]
+    default_ordering = ["name"]
+    ordering_tiebreaker = ["pk"]
 
     queryset = RingColor.objects.all()
     serializer_class = RingColorSerializer

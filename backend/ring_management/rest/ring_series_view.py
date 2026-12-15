@@ -15,7 +15,8 @@ class RingSeriesViewSet(viewsets.ModelViewSet):
     allowed_ordering = DynamicOrderingFilter.include_reverse(
         ["prefix", "number_of_digits"]
     )
-    default_ordering = ["prefix", "number_of_digits", "pk"]
+    default_ordering = ["prefix", "number_of_digits"]
+    ordering_tiebreaker = ["pk"]
 
     queryset = RingSeries.objects.select_related("color")
     serializer_class = RingSeriesSerializer

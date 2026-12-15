@@ -15,7 +15,8 @@ class RingSpecificationViewSet(viewsets.ModelViewSet):
     allowed_ordering = DynamicOrderingFilter.include_reverse(
         ["name"]
     )
-    default_ordering = ["name", "pk"]
+    default_ordering = ["name"]
+    ordering_tiebreaker = ["pk"]
 
     queryset = RingSpecification.objects.select_related(
         "type_code",
