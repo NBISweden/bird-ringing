@@ -1,5 +1,6 @@
 import {
   formatRingNumber,
+  parsePositiveInteger,
   RingColor,
   RingSeries,
   RingSeriesInput,
@@ -45,14 +46,6 @@ export function formatRingSequence(
   const first = formatRingNumber(series, startNumber);
   const last = formatRingNumber(series, endNumber);
   return `${first} – ${last}`;
-}
-
-function parsePositiveInteger(value: string): number | null {
-  if (!/^\d+$/.test(value.trim())) {
-    return null;
-  }
-  const number = parseInt(value, 10);
-  return number >= 1 ? number : null;
 }
 
 const fieldIds = {

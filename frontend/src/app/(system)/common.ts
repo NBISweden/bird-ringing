@@ -508,6 +508,14 @@ export function formatLegacyRingNumber(
     : `${fill}${series.prefix}${digits}`;
 }
 
+export function parsePositiveInteger(value: string): number | null {
+  if (!/^\d+$/.test(value.trim())) {
+    return null;
+  }
+  const number = parseInt(value, 10);
+  return number >= 1 ? number : null;
+}
+
 export function joinValueLists<TA, TB, TO>(
   a: ValueList<TA>["values"],
   b: ValueList<TB>["values"],
