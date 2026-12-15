@@ -455,10 +455,6 @@ export type RingOrderInput = {
   sequences: RingSequenceInput[];
 };
 
-export function getRingNumberLength(series: Pick<RingSeries, "is_euring">) {
-  return series.is_euring ? 10 : 8;
-}
-
 // Same values as in backend/ring_management/ring_number.py
 const RING_NUMBER_WIDTH = 10;
 const RING_NUMBER_PADDING = ".";
