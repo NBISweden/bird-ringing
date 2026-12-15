@@ -1,5 +1,17 @@
-# Data files for licensing
+# Data loading for licensing
+In order to load data into the bird ringing system, the django management command `load_data` is used. This command requires a number of files described in the section [Files and data structure](#files-and-data-structure). When loading the data, any license with content changes will add a new license version while all actor relationships will be completely updated to match the input data.
 
+## Management script `load_data`
+Loading data can be done using a django `manage.py` command. The command looks as follows `./mange.py load_data` and the following table contains the options.
+
+| Option | Description |
+|:------ | :---------- |
+| path_format | The path format to use when loading the data. It expects a template string which includes and `id`. Ex. `--path_format=/bird-ringing-data/{id}.csv`|
+| current_year | Specify which year to use as the current year. The system time is used to get current year otherwise. |
+| allow_short_associate_numbers | A boolean flag which allows the use of short `Mnr` values. This option should generally be avoided but is included for compatibility reasons. |
+| include_legacy_permissions | A boolean flag which makes the command load legacy permissions |
+
+## Files and data structure
 The licensing system requires a number of files stored using the [CSV format](https://en.wikipedia.org/wiki/Comma-separated_values). The files and their required content will be described below. The expectations are driven by the needs of the management command `load_data`.
 
 The column names below are those used in the source files. Within the system, `Mnr` is called the license number (`license_number`) and `Mednr` the associate number (`associate_number`).
@@ -16,7 +28,7 @@ The following table contains the required files with their id, description and a
 | TillstProp | `/bird-ringing-data/TillstProp.csv` | A table describing permission properties to be used when describing a permission. |
 | TillstTyp | `/bird-ringing-data/TillstTyp.csv` | A table describing permission types to be used when describing a permission. |
 
-## Artlista
+### Artlista
 Artlista is a table of species with scientific code, name and swedish name.
 
 | Column | Required | Description |
@@ -25,7 +37,7 @@ Artlista is a table of species with scientific code, name and swedish name.
 | VetKod | required | A scientific code used to identify the species (used as unique identifier when loading data). |
 | VetNamn | required | A scientific name of the species. |
 
-## Maerkare
+### Maerkare
 Maerkare is a table combining license and main ringer information.
 
 | Column | Required | Description |
@@ -63,7 +75,7 @@ Maerkare is a table combining license and main ringer information.
 | Trap | conditional | Indicates if the license has the Trap permission. Only if `--include_legacy_permissions` is included in `load_data`. |
 
 
-## Medhj
+### Medhj
 Medhj is a table of associate ringers, name and relation information.
 
 | Column | Required | Description |
@@ -73,12 +85,12 @@ Medhj is a table of associate ringers, name and relation information.
 | FNamn | required | First name.  |
 | Fritext | optional | Notes. |
 | Fyr | optional | Birth date or year. |
-| Mednr | required | A license Mnr local associate ringer 4 character alphanumerical id. |
+| Mednr | required | A license Mnr local associate ringer 4 character alphanumerical id. May be ignored by using the flag `--allow_short_associate_numbers` |
 | Mnr | required | Currently related Mnr. |
 | Role | optional | Role of the associate. All roles other than "A" are ignored. Defaults to "A" if Role is not included or NULL. |
 | Sex | optional | Sex. |
 
-## MarkAssYr
+### MarkAssYr
 MarkAssYr is a table of the historic relations for and associate ringer and licenses.
 
 | Column | Required | Description |
@@ -87,7 +99,7 @@ MarkAssYr is a table of the historic relations for and associate ringer and lice
 | Mednr | required | The license Mnr local associate ringer id. |
 | Mnr | required | The license Mnr. |
 
-## Tillstand
+### Tillstand
 Tillstand is table describing all the permissions associated which a given license. Multiple permissions are allowed for a single `license_mnr`.
 
 | Column | Required | Description |
@@ -102,7 +114,7 @@ Tillstand is table describing all the permissions associated which a given licen
 | type_code | required | A reference to a permission type `TillstTyp.type_code`. |
 
 
-## TillstProp
+### TillstProp
 TillstProp is a table describing permission properties, intended to add structured details to a permission.
 
 | Column | Required | Description |
@@ -112,7 +124,7 @@ TillstProp is a table describing permission properties, intended to add structur
 | property_code | required | A reference to the current property. |
 | related_type_code | optional | A reference to a permission type `TillstTyp.type_code`. |
 
-## TillstTyp
+### TillstTyp
 TillstTyp is a table describing permission types, intended to describe the main purpose or topic of a specific permission.
 
 | Column | Required | Description |
