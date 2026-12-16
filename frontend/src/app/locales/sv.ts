@@ -143,6 +143,7 @@ const pageTitles = {
   actorPageTitle: "Aktör: {name}",
   actorCreationPageTitle: "Lägg till aktör",
   ringOrderCreationPageTitle: "Skapa förbeställning",
+  ringOrdersListPageTitle: "Förbeställningar",
 };
 
 export const locale: TranslationMap = {
@@ -366,11 +367,22 @@ export const locale: TranslationMap = {
   permissionsHeading: "Tillstånd",
   permissionPropertyEditAriaLabel: 'Redigera egenskap "{label}"',
   permissionTypeEditAriaLabel: 'Redigera tillståndstyp "{label}"',
-
+  ringOrderListHeading: "Ringbeställningar",
+  ringOrderListOrderId: "Ringbeställning",
+  ringOrderListEmpty: "Inga förbeställningar än.",
+  ringOrderListLoadError: "Kunde inte ladda förbeställningarna.",
+  ringOrderListStatus: "Status",
+  ringSequenceStatusPreOrder: "Förbeställd",
+  ringSequenceStatusOrdered: "Beställd",
+  ringSequenceStatusInStock: "I lager",
   ringOrderCreateView: "Skapa förbeställning",
   ringOrderFormAddTitle: "Skapa förbeställning",
   ringOrderFormIntro:
     "Lägg till ringsekvenser i förbeställningen. Varje sekvens är ett intervall av ringar i en serie, med en ringtyp och ett antal.",
+  ringOrderFilterDescription:
+    "Filtrera ringbeställningar efter serie, ringtyp eller andra kriterier.",
+  ringOrderFilterLabel: "Filtrera",
+  ringOrderFilterPlaceholder: "Serie, ID för ringbeställning, Ringtyp",
   ringOrderLoadError: "Kunde inte ladda ringserier och ringtyper.",
   ringOrderCartSequence: "Sekvens",
   ringOrderCartActions: "Åtgärder",

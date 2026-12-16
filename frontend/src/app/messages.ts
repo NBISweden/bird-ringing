@@ -146,6 +146,7 @@ const pageTitles = {
   actorPageTitle: "Actor: {name}",
   actorCreationPageTitle: "Add actor",
   ringOrderCreationPageTitle: "Create pre-order",
+  ringOrdersListPageTitle: "Ring orders",
 };
 
 const messagesBase = {
@@ -367,11 +368,22 @@ const messagesBase = {
   permissionsHeading: "Permissions",
   permissionPropertyEditAriaLabel: 'Edit property "{label}"',
   permissionTypeEditAriaLabel: 'Edit permission type "{label}"',
-
+  ringOrderListHeading: "Ring orders",
+  ringOrderListOrderId: "Ring order",
+  ringOrderListEmpty: "No orders yet.",
+  ringOrderListLoadError: "Could not load orders.",
+  ringOrderListStatus: "Status",
+  ringSequenceStatusPreOrder: "Pre-order",
+  ringSequenceStatusOrdered: "Ordered",
+  ringSequenceStatusInStock: "In stock",
   ringOrderCreateView: "Create pre-order",
   ringOrderFormAddTitle: "Create pre-order",
   ringOrderFormIntro:
     "Add ring sequences to the pre-order. Each sequence is a range of rings in a series, with a ring type and an amount.",
+  ringOrderFilterDescription:
+    "Filter ring orders by series, ring type, or other criteria.",
+  ringOrderFilterLabel: "Filter",
+  ringOrderFilterPlaceholder: "Series, Ring order ID, Ring type",
   ringOrderLoadError: "Could not load ring series and ring types.",
   ringOrderCartSequence: "Sequence",
   ringOrderCartActions: "Actions",

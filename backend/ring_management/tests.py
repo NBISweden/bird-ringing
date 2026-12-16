@@ -587,3 +587,52 @@ class RingOrderRestTests(RingTestData, TestCase):
             "start_number": start_number,
             "quantity": quantity,
         }
+
+    def _search_results(self, term):
+        response = self.client.get("/api/ring_order/", {"search": term})
+        self.assertEqual(response.status_code, 200)
+        return response.json()["results"]
+
+    def test_search_matches_whole_ring_type_name_only(self):
+        self._with_access()
+        self.create_sequence(self.series_d4, 1, 100)
+
+        results = self._search_results("Size 2, aluminium, round")
+        self.assertEqual([order["id"] for order in results], [self.order.pk])
+
+        # A partial name or single letter must not match everything
+        self.assertEqual(self._search_results("Size"), [])
+        self.assertEqual(self._search_results("Siz"), [])
+
+    def test_search_by_order_number_returns_all_its_sequences(self):
+        self._with_access()
+        other_specification = RingSpecification.objects.create(
+            name="Size 3, steel",
+            type_code=RingTypeCode.objects.create(name="3"),
+            variant=RingVariant.objects.create(name="oval"),
+            material=RingMaterial.objects.create(name="steel"),
+            diameter=6.0,
+            thickness=0.5,
+            weight=0.2,
+            height=5.0,
+            **self.tracking,
+        )
+        self.create_sequence(self.series_d4, 1, 100)
+        RingSequence.objects.create(
+            order=self.order,
+            series=self.series_d5,
+            specification=other_specification,
+            start_number=1,
+            end_number=10,
+            **self.tracking,
+        )
+
+        # Searching by ring type returns only the matching sequence
+        results = self._search_results("Size 2, aluminium, round")
+        self.assertEqual(len(results[0]["sequences"]), 1)
+
+        # Searching by order number returns every sequence of that order
+        results = self._search_results(str(self.order.pk))
+        self.assertEqual([order["id"] for order in results], [self.order.pk])
+        self.assertEqual(len(results[0]["sequences"]), 2)
+
