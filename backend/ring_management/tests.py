@@ -597,12 +597,12 @@ class RingOrderRestTests(RingTestData, TestCase):
         self._with_access()
         self.create_sequence(self.series_d4, 1, 100)
 
-        results = self._search_results("Size 2, aluminium, round")
+        results = self._search_results("Ring type A")
         self.assertEqual([order["id"] for order in results], [self.order.pk])
 
         # A partial name or single letter must not match everything
-        self.assertEqual(self._search_results("Size"), [])
-        self.assertEqual(self._search_results("Siz"), [])
+        self.assertEqual(self._search_results("Ring"), [])
+        self.assertEqual(self._search_results("Rin"), [])
 
     def test_search_by_order_number_returns_all_its_sequences(self):
         self._with_access()
@@ -628,7 +628,7 @@ class RingOrderRestTests(RingTestData, TestCase):
         )
 
         # Searching by ring type returns only the matching sequence
-        results = self._search_results("Size 2, aluminium, round")
+        results = self._search_results("Ring type A")
         self.assertEqual(len(results[0]["sequences"]), 1)
 
         # Searching by order number returns every sequence of that order
