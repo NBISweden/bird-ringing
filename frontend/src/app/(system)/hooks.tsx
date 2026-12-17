@@ -328,11 +328,9 @@ export function useDownloadRingOrderPdf() {
   const { t } = useTranslation();
   const client = useClient();
   const modals = useModalsContext();
-  const [busy, setBusy] = useState(false);
 
   const download = useCallback(
     async (orderId: number) => {
-      setBusy(true);
       try {
         // Loaded on demand, so react-pdf isn't part of the normal page bundle
         const [order, { pdf }, { RingOrderPdfDocument }] = await Promise.all([
@@ -350,7 +348,7 @@ export function useDownloadRingOrderPdf() {
         ).toBlob();
 
         const url = URL.createObjectURL(blob);
-        const date = generatedAt.toLocaleDateString("sv-SE"); // YYYY-MM-DD, local time
+        const date = generatedAt.toLocaleDateString("sv-SE");
         Object.assign(document.createElement("a"), {
           href: url,
           download: `ring-pre-order-${order.id}-${date}.pdf`,
@@ -364,8 +362,6 @@ export function useDownloadRingOrderPdf() {
             t("closeModal"),
           ),
         );
-      } finally {
-        setBusy(false);
       }
     },
     [client, modals, t],
