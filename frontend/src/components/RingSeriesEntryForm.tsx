@@ -37,7 +37,7 @@ const MAX_PREFIX_LENGTH = 9;
 const MAX_RING_NUMBER_LENGTH = 10;
 
 type SeriesErrors = {
-  prefix?: "characters" | "digitsOnly";
+  prefix?: "characters" | "endsWithDigit";
   number_of_digits?: "invalid" | "tooLong";
 };
 
@@ -45,14 +45,16 @@ type ParsedSeries =
   | { prefix: string; numberOfDigits: number }
   | { errors: SeriesErrors };
 
-// The prefix is entered without padding and may be empty, but it can't be
-// digits only. Ring numbers with digits only have an empty prefix.
+// The prefix is entered without padding and may be empty, but it can't end
+// with a digit: digits at the end belong to the rightmost row of numbers, so
+// AB1 with 4 digits would print the same ring numbers as AB with 5 digits.
+// Ring numbers with digits only have an empty prefix.
 function parseSeries(prefix: string, digits: string): ParsedSeries {
   const errors: SeriesErrors = {};
   if (!/^[\p{L}0-9]*$/u.test(prefix)) {
     errors.prefix = "characters";
-  } else if (/^[0-9]+$/.test(prefix)) {
-    errors.prefix = "digitsOnly";
+  } else if (/[0-9]$/.test(prefix)) {
+    errors.prefix = "endsWithDigit";
   }
   const numberOfDigits = parsePositiveInteger(digits);
   if (numberOfDigits === null) {
@@ -119,7 +121,7 @@ export function RingSeriesEntryForm({
                     prefix: [
                       prefixError === "characters"
                         ? t("ringSeriesFormPrefixCharacters")
-                        : t("ringSeriesFormPrefixDigitsOnly"),
+                        : t("ringSeriesFormPrefixEndsWithDigit"),
                     ],
                   }
                 : {}),
