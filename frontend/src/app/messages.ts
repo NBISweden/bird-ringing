@@ -452,6 +452,8 @@ const messagesBase = {
     "The prefix and the digits can be at most {length} characters together.",
   ringSeriesFormPrefixDiscouraged:
     "The prefix should not contain letters that easily can be confused with others: {characters}",
+  ringSeriesFormPrefixNotEuring:
+    "Letters outside A–Z are not valid in EURING ring numbers: {characters}",
   ringSeriesFormPreview:
     "Ring number format: {ringNumber} ({digits, plural, one {# digit} other {# digits}})",
 };

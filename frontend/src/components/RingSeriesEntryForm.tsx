@@ -23,10 +23,13 @@ const fieldIdPrefix = "ring-series-";
 // provided by the Bird Ringing Center Sweden
 const DISCOURAGED_CHARACTER = /[^ACEHJKLMNPTUVXY0-9]/g;
 
+// The EURING Exchange Code only allows the letters A-Z in ring numbers
+const NON_EURING_LETTER = /[^\P{L}A-Z]/gu;
+
 // The Set will remove duplicates. The sorting ensures that the warning text
 // doesn't change when entering different letters but stays stable while typing.
-function findDiscouragedCharacters(value: string): string[] {
-  const matches = value.toUpperCase().match(DISCOURAGED_CHARACTER) ?? [];
+function findCharacters(value: string, pattern: RegExp): string[] {
+  const matches = value.toUpperCase().match(pattern) ?? [];
   return [...new Set(matches)].sort();
 }
 
@@ -88,7 +91,8 @@ export function RingSeriesEntryForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const parsed = parseSeries(prefix, numberOfDigits);
-  const discouragedCharacters = findDiscouragedCharacters(prefix);
+  const discouragedCharacters = findCharacters(prefix, DISCOURAGED_CHARACTER);
+  const nonEuringLetters = findCharacters(prefix, NON_EURING_LETTER);
 
   const fieldErrors = Object.fromEntries(
     Object.entries(errors?.fields || {}).map(([field, messages]) => [
@@ -187,6 +191,17 @@ export function RingSeriesEntryForm({
                     />
                     {t("ringSeriesFormPrefixDiscouraged", {
                       characters: discouragedCharacters.join(", "),
+                    })}
+                  </span>
+                ) : null}
+                {nonEuringLetters.length > 0 ? (
+                  <span className="d-block text-warning-emphasis">
+                    <i
+                      className="bi bi-exclamation-triangle-fill me-1"
+                      aria-hidden="true"
+                    />
+                    {t("ringSeriesFormPrefixNotEuring", {
+                      characters: nonEuringLetters.join(", "),
                     })}
                   </span>
                 ) : null}

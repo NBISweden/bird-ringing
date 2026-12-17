@@ -451,6 +451,8 @@ export const locale: TranslationMap = {
     "Prefixet och siffrorna får tillsammans vara högst {length} tecken.",
   ringSeriesFormPrefixDiscouraged:
     "Prefixet ska inte innehålla tecken som lätt kan förväxlas med andra: {characters}",
+  ringSeriesFormPrefixNotEuring:
+    "Bokstäver utanför A–Z är inte giltiga i EURING-ringnummer: {characters}",
   ringSeriesFormPreview:
     "Ringnummerformat: {ringNumber} ({digits, plural, one {# siffra} other {# siffror}})",
 };
