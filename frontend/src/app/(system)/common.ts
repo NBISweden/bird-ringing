@@ -460,36 +460,49 @@ export function getRingNumberLength(series: Pick<RingSeries, "is_euring">) {
 }
 
 // Same values as in backend/ring_management/ring_number.py
-const RING_NUMBER_WIDTHS = [8, 10];
-const RING_NUMBER_PADDING = " ";
-const EURING_RING_NUMBER_WIDTHS = [10];
-const EURING_RING_NUMBER_PADDING = ".";
+const RING_NUMBER_WIDTH = 10;
+const RING_NUMBER_PADDING = ".";
 
 /**
- * Formats a ring number: 8 characters padded with blanks, or 10 if it doesn't
- * fit in 8, and 10 characters padded with periods for EURING. Ring numbers
- * that don't fit any of the widths are not padded. The number is zero-padded
- * to the number of digits. EURING codes have the padding to the left of the
- * rightmost row of numbers, which (for now) also includes any digits at the end of the
- * prefix. Otherwise a code starting with a letter keeps the prefix to the left
- * and the number to the right, and other codes are adjusted to the right.
+ * Formats a ring number in the EURING format: 10 characters padded with
+ * periods to the left of the rightmost row of numbers, which also includes any
+ * digits at the end of the prefix. Ring numbers that don't fit in 10
+ * characters are not padded. The number is zero-padded to the number of
+ * digits. All ring numbers are shown in the EURING format, so the series'
+ * EURING flag is not used.
  */
 export function formatRingNumber(
   series: Pick<RingSeries, "prefix" | "number_of_digits" | "is_euring">,
   number: number,
 ) {
   const digits = String(number).padStart(series.number_of_digits, "0");
-  const [widths, padding] = series.is_euring
-    ? [EURING_RING_NUMBER_WIDTHS, EURING_RING_NUMBER_PADDING]
-    : [RING_NUMBER_WIDTHS, RING_NUMBER_PADDING];
+  const ringNumber = `${series.prefix}${digits}`;
+  const fill = RING_NUMBER_PADDING.repeat(
+    Math.max(0, RING_NUMBER_WIDTH - ringNumber.length),
+  );
+  const rowStart = ringNumber.replace(/[0-9]+$/, "").length;
+  return `${ringNumber.slice(0, rowStart)}${fill}${ringNumber.slice(rowStart)}`;
+}
+
+// The legacy format is not used by the backend
+const LEGACY_RING_NUMBER_WIDTHS = [8, 10];
+const LEGACY_RING_NUMBER_PADDING = " ";
+
+/**
+ * Formats a ring number in the legacy format: 8 characters padded with
+ * blanks, or 10 if it doesn't fit in 8. Ring numbers that don't fit any of the
+ * widths are not padded. The number is zero-padded to the number of digits. A
+ * code starting with a letter keeps the prefix to the left and the number to
+ * the right, and other codes are adjusted to the right.
+ */
+export function formatLegacyRingNumber(
+  series: Pick<RingSeries, "prefix" | "number_of_digits">,
+  number: number,
+) {
+  const digits = String(number).padStart(series.number_of_digits, "0");
   const length = series.prefix.length + digits.length;
-  const width = widths.find((w) => w >= length) ?? length;
-  const fill = padding.repeat(width - length);
-  if (series.is_euring) {
-    const ringNumber = `${series.prefix}${digits}`;
-    const rowStart = ringNumber.replace(/[0-9]+$/, "").length;
-    return `${ringNumber.slice(0, rowStart)}${fill}${ringNumber.slice(rowStart)}`;
-  }
+  const width = LEGACY_RING_NUMBER_WIDTHS.find((w) => w >= length) ?? length;
+  const fill = LEGACY_RING_NUMBER_PADDING.repeat(width - length);
   return /^\p{L}/u.test(series.prefix)
     ? `${series.prefix}${fill}${digits}`
     : `${fill}${series.prefix}${digits}`;
