@@ -434,6 +434,7 @@ export const locale: TranslationMap = {
   ringSeriesFormTitle: "Skapa ny serie",
   ringSeriesFormPrefix: "Prefix",
   ringSeriesFormHasWebAddress: "Webbadress",
+  ringSeriesFormShowLegacyFormat: "Visa äldre format",
   ringSeriesFormColor: "Färg",
   ringSeriesFormNoColor: "Ingen färg",
   ringSeriesFormAdd: "Skapa serie",

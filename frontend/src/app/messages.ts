@@ -435,6 +435,7 @@ const messagesBase = {
   ringSeriesFormTitle: "Create new series",
   ringSeriesFormPrefix: "Prefix",
   ringSeriesFormHasWebAddress: "Web address",
+  ringSeriesFormShowLegacyFormat: "Show legacy format",
   ringSeriesFormColor: "Color",
   ringSeriesFormNoColor: "No color",
   ringSeriesFormAdd: "Create series",

@@ -1,5 +1,6 @@
 import { FieldValidationError } from "@/app/(system)/client";
 import {
+  formatLegacyRingNumber,
   formatRingNumber,
   FormErrors,
   parsePositiveInteger,
@@ -87,6 +88,8 @@ export function RingSeriesEntryForm({
   const numberOfDigits =
     enteredNumberOfDigits ?? String(MAX_RING_NUMBER_LENGTH - prefix.length);
   const [hasWebAddress, setHasWebAddress] = useState(false);
+  // Only changes the preview, it is not saved
+  const [showLegacyFormat, setShowLegacyFormat] = useState(false);
   const [colorId, setColorId] = useState<number | "">("");
   const [errors, setErrors] = useState<FormErrors | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -253,22 +256,41 @@ export function RingSeriesEntryForm({
           </label>
         </div>
         {"errors" in parsed ? null : (
-          <p className="mb-3">
-            {format("ringSeriesFormPreview", {
-              ringNumber: (
-                <RingNumber
-                  value={formatRingNumber(
-                    {
-                      prefix: parsed.prefix,
-                      number_of_digits: parsed.numberOfDigits,
-                    },
-                    0,
-                  )}
-                />
-              ),
-              digits: parsed.numberOfDigits,
-            })}
-          </p>
+          <div className="d-flex justify-content-between align-items-center gap-3 mb-3">
+            <p className="mb-0">
+              {format("ringSeriesFormPreview", {
+                ringNumber: (
+                  <RingNumber
+                    value={(showLegacyFormat
+                      ? formatLegacyRingNumber
+                      : formatRingNumber)(
+                      {
+                        prefix: parsed.prefix,
+                        number_of_digits: parsed.numberOfDigits,
+                      },
+                      0,
+                    )}
+                  />
+                ),
+                digits: parsed.numberOfDigits,
+              })}
+            </p>
+            <div className="form-check mb-0">
+              <input
+                className="form-check-input border border-dark"
+                type="checkbox"
+                checked={showLegacyFormat}
+                onChange={(e) => setShowLegacyFormat(e.target.checked)}
+                id={`${fieldIdPrefix}show_legacy_format`}
+              />
+              <label
+                className="form-check-label"
+                htmlFor={`${fieldIdPrefix}show_legacy_format`}
+              >
+                {t("ringSeriesFormShowLegacyFormat")}
+              </label>
+            </div>
+          </div>
         )}
         <VerticalField
           label={t("ringSeriesFormColor")}
