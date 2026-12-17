@@ -17,12 +17,12 @@ def format_ring_number(
     prefix: str, number_of_digits: int, is_euring: bool, number: int
 ) -> str:
     """
-    Formats a ring number for display. EURING ring numbers always have the
-    padding between the prefix and the digits, as the EURING Exchange Code
-    inserts the periods to the left of the rightmost row of numbers. Otherwise
-    a prefix starting with a letter is kept to the left and the digits to the
-    right with the padding in between, and other ring numbers are adjusted to
-    the right.
+    Formats a ring number for display. EURING ring numbers have the padding to
+    the left of the rightmost row of numbers, as the EURING Exchange Code
+    requires. That row also includes any digits at the end of the prefix (at least for now).
+    Otherwise a prefix starting with a letter is kept to the left and the
+    digits to the right with the padding in between, and other ring numbers
+    are adjusted to the right.
     """
     digits = str(number).zfill(number_of_digits)
     widths, padding = (
@@ -33,6 +33,10 @@ def format_ring_number(
     length = len(prefix) + len(digits)
     width = next((w for w in widths if w >= length), length)
     fill = padding * (width - length)
-    if is_euring or prefix[:1].isalpha():
+    if is_euring:
+        ring_number = prefix + digits
+        row_start = len(ring_number.rstrip("0123456789"))
+        return f"{ring_number[:row_start]}{fill}{ring_number[row_start:]}"
+    if prefix[:1].isalpha():
         return f"{prefix}{fill}{digits}"
     return f"{fill}{prefix}{digits}"

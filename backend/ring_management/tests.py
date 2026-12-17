@@ -114,7 +114,7 @@ class RingNumberFormatTests(SimpleTestCase):
             ("ÅB", 4, True, 12, "ÅB....0012"),
         ])
 
-    def test_euring_padding_is_between_prefix_and_digits(self):
+    def test_euring_padding_is_left_of_rightmost_numbers(self):
         # Examples from the EURING Exchange Code 2020
         self.assert_formatted([
             ("", 5, True, 12345, ".....12345"),
@@ -124,6 +124,13 @@ class RingNumberFormatTests(SimpleTestCase):
             ("1AB", 4, True, 4567, "1AB...4567"),
             ("B1A", 4, True, 2345, "B1A...2345"),
             ("F234Z", 3, True, 567, "F234Z..567"),
+        ])
+
+    def test_euring_padding_is_left_of_digits_ending_the_prefix(self):
+        self.assert_formatted([
+            ("AB1", 4, True, 2345, "AB...12345"),
+            ("A1B2", 3, True, 345, "A1B...2345"),
+            ("12", 4, True, 1, "....120001"),
         ])
 
     def test_ring_number_not_fitting_eight_characters_is_padded_to_ten(self):
