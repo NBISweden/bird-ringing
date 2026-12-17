@@ -86,7 +86,6 @@ export function RingSeriesEntryForm({
   );
   const numberOfDigits =
     enteredNumberOfDigits ?? String(MAX_RING_NUMBER_LENGTH - prefix.length);
-  const [isEuring, setIsEuring] = useState(false);
   const [hasWebAddress, setHasWebAddress] = useState(false);
   const [colorId, setColorId] = useState<number | "">("");
   const [errors, setErrors] = useState<FormErrors | undefined>(undefined);
@@ -95,10 +94,6 @@ export function RingSeriesEntryForm({
   const parsed = parseSeries(prefix, numberOfDigits);
   const discouragedCharacters = findCharacters(prefix, DISCOURAGED_CHARACTER);
   const nonEuringLetters = findCharacters(prefix, NON_EURING_LETTER);
-  // EURING can't be chosen while the prefix has letters outside A-Z, but the
-  // choice is kept in case those letters are removed again
-  const isEuringAllowed = nonEuringLetters.length === 0;
-  const isEuringChecked = isEuring && isEuringAllowed;
 
   const fieldErrors = Object.fromEntries(
     Object.entries(errors?.fields || {}).map(([field, messages]) => [
@@ -147,7 +142,9 @@ export function RingSeriesEntryForm({
           await onSubmit({
             prefix: parsed.prefix,
             number_of_digits: parsed.numberOfDigits,
-            is_euring: isEuringChecked,
+            // All ring numbers are shown in the EURING format, which is only
+            // valid when the prefix has no letters outside A-Z
+            is_euring: nonEuringLetters.length === 0,
             has_web_address: hasWebAddress,
             color_id: colorId === "" ? null : colorId,
           });
@@ -240,22 +237,6 @@ export function RingSeriesEntryForm({
             onChange={(e) => setNumberOfDigits(e.target.value)}
           />
         </VerticalField>
-        <div className="form-check mb-2">
-          <input
-            className="form-check-input border border-dark"
-            type="checkbox"
-            checked={isEuringChecked}
-            disabled={!isEuringAllowed}
-            onChange={(e) => setIsEuring(e.target.checked)}
-            id={`${fieldIdPrefix}is_euring`}
-          />
-          <label
-            className="form-check-label"
-            htmlFor={`${fieldIdPrefix}is_euring`}
-          >
-            {t("ringSeriesFormIsEuring")}
-          </label>
-        </div>
         <div className="form-check mb-3">
           <input
             className="form-check-input border border-dark"
@@ -280,7 +261,6 @@ export function RingSeriesEntryForm({
                     {
                       prefix: parsed.prefix,
                       number_of_digits: parsed.numberOfDigits,
-                      is_euring: isEuringChecked,
                     },
                     0,
                   )}

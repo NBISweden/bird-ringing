@@ -434,7 +434,6 @@ const messagesBase = {
   ringSpecificationWeight: "Weight",
   ringSeriesFormTitle: "Create new series",
   ringSeriesFormPrefix: "Prefix",
-  ringSeriesFormIsEuring: "EURING",
   ringSeriesFormHasWebAddress: "Web address",
   ringSeriesFormColor: "Color",
   ringSeriesFormNoColor: "No color",

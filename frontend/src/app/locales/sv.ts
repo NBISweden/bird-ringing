@@ -433,7 +433,6 @@ export const locale: TranslationMap = {
   ringSpecificationWeight: "Vikt",
   ringSeriesFormTitle: "Skapa ny serie",
   ringSeriesFormPrefix: "Prefix",
-  ringSeriesFormIsEuring: "EURING",
   ringSeriesFormHasWebAddress: "Webbadress",
   ringSeriesFormColor: "Färg",
   ringSeriesFormNoColor: "Ingen färg",

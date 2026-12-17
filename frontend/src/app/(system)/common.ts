@@ -464,11 +464,10 @@ const RING_NUMBER_PADDING = ".";
  * periods to the left of the rightmost row of numbers, which also includes any
  * digits at the end of the prefix. Ring numbers that don't fit in 10
  * characters are not padded. The number is zero-padded to the number of
- * digits. All ring numbers are shown in the EURING format, so the series'
- * EURING flag is not used.
+ * digits.
  */
 export function formatRingNumber(
-  series: Pick<RingSeries, "prefix" | "number_of_digits" | "is_euring">,
+  series: Pick<RingSeries, "prefix" | "number_of_digits">,
   number: number,
 ) {
   const digits = String(number).padStart(series.number_of_digits, "0");
