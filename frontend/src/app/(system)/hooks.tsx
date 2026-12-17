@@ -338,7 +338,7 @@ export function useDownloadRingOrderPdf() {
         const [order, { pdf }, { RingOrderPdfDocument }] = await Promise.all([
           client.fetchRingOrder(orderId),
           import("@react-pdf/renderer"),
-          import("@/components/RingOrderPfdDocument"),
+          import("@/components/RingOrderPdfDocument"),
         ]);
         const generatedAt = new Date();
         const blob = await pdf(
@@ -371,5 +371,5 @@ export function useDownloadRingOrderPdf() {
     [client, modals, t],
   );
 
-  return { download, busy };
+  return { download };
 }

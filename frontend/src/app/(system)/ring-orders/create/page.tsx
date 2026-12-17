@@ -102,8 +102,8 @@ export default function RingOrderCreateView() {
       }
     },
   );
-  const generalErrors = getGeneralErrors(errors);
 
+  const generalErrors = getGeneralErrors(errors);
   const isLoading = series.isLoading || specifications.isLoading;
   const loadError = series.error || specifications.error;
 
