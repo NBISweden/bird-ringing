@@ -169,7 +169,7 @@ export function RingSeriesEntryForm({
             type="text"
             className="font-monospace"
             value={prefix}
-            onChange={(e) => setPrefix(e.target.value)}
+            onChange={(e) => setPrefix(e.target.value.toUpperCase())}
           />
         </VerticalField>
         <div className="form-check mb-2">
