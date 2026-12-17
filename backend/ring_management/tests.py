@@ -73,78 +73,54 @@ class RingTestData:
 
 class RingNumberFormatTests(SimpleTestCase):
     def assert_formatted(self, cases):
-        for prefix, number_of_digits, is_euring, number, expected in cases:
+        for prefix, number_of_digits, number, expected in cases:
             with self.subTest(
-                prefix=prefix,
-                number_of_digits=number_of_digits,
-                is_euring=is_euring,
-                number=number,
+                prefix=prefix, number_of_digits=number_of_digits, number=number
             ):
                 self.assertEqual(
-                    format_ring_number(prefix, number_of_digits, is_euring, number),
+                    format_ring_number(prefix, number_of_digits, number),
                     expected,
                 )
 
-    def test_prefix_starting_with_letter_is_kept_to_the_left(self):
+    def test_ring_number_is_padded_with_periods_to_ten_characters(self):
         self.assert_formatted([
-            ("DD", 4, False, 1234, "DD  1234"),
-            ("ABC", 3, False, 123, "ABC  123"),
-            ("D", 4, False, 50, "D   0050"),
-            ("ÅB", 4, False, 12, "ÅB  0012"),
+            ("D", 4, 50, "D.....0050"),
+            ("DD", 4, 1234, "DD....1234"),
+            ("KA", 5, 1, "KA...00001"),
+            ("ÅB", 4, 12, "ÅB....0012"),
+            ("1EG", 5, 12345, "1EG..12345"),
+            ("", 8, 1, "..00000001"),
         ])
 
-    def test_prefix_starting_with_digit_is_adjusted_to_the_right(self):
-        self.assert_formatted([
-            ("1EG", 5, False, 12345, "1EG12345"),
-            ("2D", 3, False, 1, "   2D001"),
-            ("1D", 4, False, 1, "  1D0001"),
-        ])
-
-    def test_empty_prefix_is_adjusted_to_the_right(self):
-        self.assert_formatted([
-            ("", 4, False, 1234, "    1234"),
-            ("", 7, False, 7654321, " 7654321"),
-        ])
-
-    def test_euring_is_padded_with_periods_to_ten_characters(self):
-        self.assert_formatted([
-            ("D", 4, True, 50, "D.....0050"),
-            ("KA", 5, True, 1, "KA...00001"),
-            ("", 8, True, 1, "..00000001"),
-            ("ÅB", 4, True, 12, "ÅB....0012"),
-        ])
-
-    def test_euring_padding_is_left_of_rightmost_numbers(self):
+    def test_padding_is_left_of_rightmost_numbers(self):
         # Examples from the EURING Exchange Code 2020
         self.assert_formatted([
-            ("", 5, True, 12345, ".....12345"),
-            ("A", 4, True, 1234, "A.....1234"),
-            ("1A", 4, True, 2345, "1A....2345"),
-            ("23E", 3, True, 456, "23E....456"),
-            ("1AB", 4, True, 4567, "1AB...4567"),
-            ("B1A", 4, True, 2345, "B1A...2345"),
-            ("F234Z", 3, True, 567, "F234Z..567"),
+            ("", 5, 12345, ".....12345"),
+            ("A", 4, 1234, "A.....1234"),
+            ("1A", 4, 2345, "1A....2345"),
+            ("23E", 3, 456, "23E....456"),
+            ("1AB", 4, 4567, "1AB...4567"),
+            ("B1A", 4, 2345, "B1A...2345"),
+            ("F234Z", 3, 567, "F234Z..567"),
         ])
 
-    def test_euring_padding_is_left_of_digits_ending_the_prefix(self):
+    def test_padding_is_left_of_digits_ending_the_prefix(self):
         self.assert_formatted([
-            ("AB1", 4, True, 2345, "AB...12345"),
-            ("A1B2", 3, True, 345, "A1B...2345"),
-            ("12", 4, True, 1, "....120001"),
+            ("AB1", 4, 2345, "AB...12345"),
+            ("A1B2", 3, 345, "A1B...2345"),
+            ("12", 4, 1, "....120001"),
         ])
 
-    def test_ring_number_not_fitting_eight_characters_is_padded_to_ten(self):
+    def test_ring_number_filling_ten_characters_is_not_padded(self):
         self.assert_formatted([
-            ("DD", 7, False, 1234567, "DD 1234567"),
-            ("DD", 8, False, 12345678, "DD12345678"),
-            ("", 9, False, 1, " 000000001"),
+            ("DD", 8, 12345678, "DD12345678"),
+            ("", 10, 1, "0000000001"),
         ])
 
-    def test_ring_number_not_fitting_any_width_is_not_padded(self):
+    def test_ring_number_longer_than_ten_characters_is_not_padded(self):
         self.assert_formatted([
-            ("D", 12, False, 1, "D000000000001"),
-            ("1D", 9, False, 1, "1D000000001"),
-            ("D", 10, True, 1, "D0000000001"),
+            ("D", 10, 1, "D0000000001"),
+            ("D", 12, 1, "D000000000001"),
         ])
 
 
@@ -160,11 +136,11 @@ class RingSequenceModelTests(RingTestData, TestCase):
         self.assertEqual(sequence.quantity, 100)
         self.assertEqual(sequence.status, RingSequenceStatusChoices.PRE_ORDER)
 
-    def test_ring_numbers_of_series_without_euring(self):
+    def test_ring_numbers_of_series_without_euring_use_euring_format(self):
         sequence = self.create_sequence(self.series_d4_other, 1, 100)
 
-        self.assertEqual(sequence.first_ring_number, "D   0001")
-        self.assertEqual(sequence.last_ring_number, "D   0100")
+        self.assertEqual(sequence.first_ring_number, "D.....0001")
+        self.assertEqual(sequence.last_ring_number, "D.....0100")
 
     def test_start_number_must_be_at_least_one(self):
         with self.assertRaises(ValidationError) as context:
@@ -244,7 +220,7 @@ class RingSeriesModelTests(RingTestData, TestCase):
         self.create_ring_data(create_user("user", "pwd"))
 
     def test_string_shows_formatted_ring_number(self):
-        self.assertEqual(str(self.series_d4_other), "D   0000")
+        self.assertEqual(str(self.series_d4_other), "D.....0000")
         self.assertEqual(str(self.series_d4), "D.....0000 (EURING)")
 
     def test_prefix_can_have_at_most_nine_characters(self):

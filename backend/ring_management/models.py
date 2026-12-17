@@ -111,7 +111,7 @@ class RingSeries(ChangeTracking):
 
     def format_ring_number(self, number: int) -> str:
         return ring_number.format_ring_number(
-            self.prefix, self.number_of_digits, self.is_euring, number
+            self.prefix, self.number_of_digits, number
         )
 
 
