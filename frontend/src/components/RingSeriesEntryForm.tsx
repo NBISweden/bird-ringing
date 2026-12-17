@@ -93,6 +93,10 @@ export function RingSeriesEntryForm({
   const parsed = parseSeries(prefix, numberOfDigits);
   const discouragedCharacters = findCharacters(prefix, DISCOURAGED_CHARACTER);
   const nonEuringLetters = findCharacters(prefix, NON_EURING_LETTER);
+  // EURING can't be chosen while the prefix has letters outside A-Z, but the
+  // choice is kept in case those letters are removed again
+  const isEuringAllowed = nonEuringLetters.length === 0;
+  const isEuringChecked = isEuring && isEuringAllowed;
 
   const fieldErrors = Object.fromEntries(
     Object.entries(errors?.fields || {}).map(([field, messages]) => [
@@ -141,7 +145,7 @@ export function RingSeriesEntryForm({
           await onSubmit({
             prefix: parsed.prefix,
             number_of_digits: parsed.numberOfDigits,
-            is_euring: isEuring,
+            is_euring: isEuringChecked,
             has_web_address: hasWebAddress,
             color_id: colorId === "" ? null : colorId,
           });
@@ -238,7 +242,8 @@ export function RingSeriesEntryForm({
           <input
             className="form-check-input border border-dark"
             type="checkbox"
-            checked={isEuring}
+            checked={isEuringChecked}
+            disabled={!isEuringAllowed}
             onChange={(e) => setIsEuring(e.target.checked)}
             id={`${fieldIdPrefix}is_euring`}
           />
@@ -273,7 +278,7 @@ export function RingSeriesEntryForm({
                     {
                       prefix: parsed.prefix,
                       number_of_digits: parsed.numberOfDigits,
-                      is_euring: isEuring,
+                      is_euring: isEuringChecked,
                     },
                     0,
                   )}
