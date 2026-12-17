@@ -469,10 +469,10 @@ const EURING_RING_NUMBER_PADDING = ".";
  * Formats a ring number: 8 characters padded with blanks, or 10 if it doesn't
  * fit in 8, and 10 characters padded with periods for EURING. Ring numbers
  * that don't fit any of the widths are not padded. The number is zero-padded
- * to the number of digits. EURING codes always have the padding between the
- * prefix and the number. Otherwise a code starting with a letter keeps the
- * prefix to the left and the number to the right, and other codes are
- * adjusted to the right.
+ * to the number of digits. EURING codes have the padding to the left of the
+ * rightmost row of numbers, which (for now) also includes any digits at the end of the
+ * prefix. Otherwise a code starting with a letter keeps the prefix to the left
+ * and the number to the right, and other codes are adjusted to the right.
  */
 export function formatRingNumber(
   series: Pick<RingSeries, "prefix" | "number_of_digits" | "is_euring">,
@@ -485,7 +485,12 @@ export function formatRingNumber(
   const length = series.prefix.length + digits.length;
   const width = widths.find((w) => w >= length) ?? length;
   const fill = padding.repeat(width - length);
-  return series.is_euring || /^\p{L}/u.test(series.prefix)
+  if (series.is_euring) {
+    const ringNumber = `${series.prefix}${digits}`;
+    const rowStart = ringNumber.replace(/[0-9]+$/, "").length;
+    return `${ringNumber.slice(0, rowStart)}${fill}${ringNumber.slice(rowStart)}`;
+  }
+  return /^\p{L}/u.test(series.prefix)
     ? `${series.prefix}${fill}${digits}`
     : `${fill}${series.prefix}${digits}`;
 }
