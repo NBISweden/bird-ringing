@@ -159,10 +159,6 @@ class RingSequence(ChangeTracking):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(start_number__gte=1),
-                name="ring_sequence_start_number_gte_1",
-            ),
-            models.CheckConstraint(
                 condition=models.Q(end_number__gte=models.F("start_number")),
                 name="ring_sequence_end_number_gte_start_number",
             ),
@@ -170,9 +166,6 @@ class RingSequence(ChangeTracking):
 
     def clean(self):
         errors = {}
-
-        if self.start_number is not None and self.start_number < 1:
-            errors["start_number"] = "The start number must be at least 1."
 
         if (
             self.start_number is not None
