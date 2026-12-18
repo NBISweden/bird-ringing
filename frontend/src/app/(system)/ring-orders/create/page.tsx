@@ -8,6 +8,7 @@ import {
   useRingColors,
   useRingSeries,
   useRingSpecifications,
+  useDownloadRingOrderPdf,
 } from "../../hooks";
 import { FormErrors, RingOrderInput } from "../../common";
 import { Alert } from "@/components/Alert";
@@ -41,6 +42,7 @@ export default function RingOrderCreateView() {
   const specifications = useRingSpecifications();
   const colors = useRingColors();
   const modals = useModalsContext();
+  const { download: downloadPdf } = useDownloadRingOrderPdf();
   const [cart, setCart] = useState<RingSequenceCartLine[]>([]);
   const nextKey = useRef(0);
 
@@ -48,9 +50,9 @@ export default function RingOrderCreateView() {
     (order: RingOrderInput) => client.createRingOrder(order),
     async (response) => {
       const order = await response;
-      modals.add(
-        AlertModal(
-          t("ringOrderCreateSuccessTitle"),
+      modals.add({
+        title: t("ringOrderCreateSuccessTitle"),
+        content: (
           <>
             <p>{t("ringOrderCreateSuccessMessage", { id: order.id })}</p>
             <ul className="mb-0">
@@ -67,10 +69,16 @@ export default function RingOrderCreateView() {
                 </li>
               ))}
             </ul>
-          </>,
-          t("closeModal"),
+          </>
         ),
-      );
+        actions: [
+          {
+            label: t("ringOrderPdfDownload"),
+            action: () => downloadPdf(order.id),
+          },
+          { label: t("closeModal"), action: () => {} },
+        ],
+      });
       setCart([]);
     },
     (errors) => {
@@ -94,8 +102,8 @@ export default function RingOrderCreateView() {
       }
     },
   );
-  const generalErrors = getGeneralErrors(errors);
 
+  const generalErrors = getGeneralErrors(errors);
   const isLoading = series.isLoading || specifications.isLoading;
   const loadError = series.error || specifications.error;
 

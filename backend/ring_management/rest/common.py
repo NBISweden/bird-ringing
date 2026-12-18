@@ -83,7 +83,6 @@ class RingSpecificationSerializer(ChangeTrackingSerializer, serializers.ModelSer
             "variant_id",
             "material",
             "material_id",
-            "variant",
             "diameter",
             "thickness",
             "height",
