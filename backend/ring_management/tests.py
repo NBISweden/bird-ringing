@@ -82,11 +82,10 @@ class RingSequenceModelTests(RingTestData, TestCase):
         self.assertEqual(sequence.quantity, 100)
         self.assertEqual(sequence.status, RingSequenceStatusChoices.PRE_ORDER)
 
-    def test_start_number_must_be_at_least_one(self):
-        with self.assertRaises(ValidationError) as context:
-            self.create_sequence(self.series_d4, 0, 10)
+    def test_start_number_can_be_zero(self):
+        sequence = self.create_sequence(self.series_d4, 0, 10)
 
-        self.assertIn("start_number", context.exception.message_dict)
+        self.assertEqual(sequence.start_number, 0)
 
     def test_end_number_must_not_be_lower_than_start_number(self):
         with self.assertRaises(ValidationError) as context:

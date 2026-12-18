@@ -47,12 +47,12 @@ export function formatRingSequence(
   return `${first} – ${last}`;
 }
 
-function parsePositiveInteger(value: string): number | null {
+function parsePositiveInteger(value: string, min: number): number | null {
   if (!/^\d+$/.test(value.trim())) {
     return null;
   }
   const number = parseInt(value, 10);
-  return number >= 1 ? number : null;
+  return number >= min ? number : null;
 }
 
 const fieldIds = {
@@ -92,8 +92,8 @@ export function RingSequenceEntryForm({
   const selectedSpecification = specifications.find(
     (s) => s.id === specificationId,
   );
-  const parsedStartNumber = parsePositiveInteger(startNumber);
-  const parsedQuantity = parsePositiveInteger(quantity);
+  const parsedStartNumber = parsePositiveInteger(startNumber, 0);
+  const parsedQuantity = parsePositiveInteger(quantity, 1);
   const endNumber =
     parsedStartNumber !== null && parsedQuantity !== null
       ? parsedStartNumber + parsedQuantity - 1
@@ -108,10 +108,10 @@ export function RingSequenceEntryForm({
       nextErrors[fieldIds.specification] = t("ringSequenceFormRequired");
     }
     if (parsedStartNumber === null) {
-      nextErrors[fieldIds.startNumber] = t("ringSequenceFormMinValue");
+      nextErrors[fieldIds.startNumber] = t("ringSequenceFormStartMinValue");
     }
     if (parsedQuantity === null) {
-      nextErrors[fieldIds.quantity] = t("ringSequenceFormMinValue");
+      nextErrors[fieldIds.quantity] = t("ringSequenceFormQuantityMinValue");
     }
     if (!selectedSeries || parsedStartNumber === null || endNumber === null) {
       return nextErrors;
@@ -325,7 +325,7 @@ export function RingSequenceEntryForm({
           >
             <TextInput
               type="number"
-              min={1}
+              min={0}
               step={1}
               value={startNumber}
               onChange={(e) => setStartNumber(e.target.value)}
