@@ -444,8 +444,6 @@ const messagesBase = {
     "Letters and digits only, without blanks or periods. Leave it empty for ring numbers with digits only.",
   ringSeriesFormPrefixCharacters:
     "The prefix can only contain letters and digits.",
-  ringSeriesFormPrefixDigitsOnly:
-    "The prefix can't be digits only. Leave it empty for ring numbers with digits only.",
   ringSeriesFormNumberOfDigits: "Number of digits",
   ringSeriesFormNumberOfDigitsInvalid: "Enter a whole number of at least 1.",
   ringSeriesFormRingNumberTooLong:

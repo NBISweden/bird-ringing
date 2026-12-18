@@ -443,8 +443,6 @@ export const locale: TranslationMap = {
     "Endast bokstäver och siffror, utan mellanslag eller punkter. Lämna tomt för ringnummer med enbart siffror.",
   ringSeriesFormPrefixCharacters:
     "Prefixet får bara innehålla bokstäver och siffror.",
-  ringSeriesFormPrefixDigitsOnly:
-    "Prefixet får inte bestå av enbart siffror. Lämna det tomt för ringnummer med enbart siffror.",
   ringSeriesFormNumberOfDigits: "Antal siffror",
   ringSeriesFormNumberOfDigitsInvalid: "Ange ett heltal som är minst 1.",
   ringSeriesFormRingNumberTooLong:
