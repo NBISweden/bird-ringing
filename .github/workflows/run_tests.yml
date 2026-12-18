@@ -4,6 +4,9 @@ on:
   pull_request:
     branches: [main, develop]
 
+  push:
+    branches: [pr-356-test]
+
 jobs:
   test:
     name: Testing  bird ringing backend
