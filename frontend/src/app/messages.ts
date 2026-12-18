@@ -416,7 +416,8 @@ const messagesBase = {
   ringSequenceFormNewSeries: "Add new series",
   ringSequenceFormAdd: "Add to pre-order",
   ringSequenceFormRequired: "This field is required.",
-  ringSequenceFormMinValue: "Enter a whole number of at least 1.",
+  ringSequenceFormStartMinValue: "Enter a whole number of at least 0.",
+  ringSequenceFormQuantityMinValue: "Enter a whole number of at least 1.",
   ringSequenceFormEndNumberTooLarge:
     "The end number {endNumber} does not fit in {digits} digits.",
   ringSequenceFormOverlap:
