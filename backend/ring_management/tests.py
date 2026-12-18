@@ -441,7 +441,7 @@ class RingOrderRestTests(RingTestData, TestCase):
         ])
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("start_number", response.json()["sequences"][0])
+        self.assertIn("start_number", response.json()["sequences"]["0"])
         self.assertEqual(RingOrder.objects.count(), 1)
 
     def test_ring_order_create_overlapping_sequences_in_request(self):
@@ -465,7 +465,7 @@ class RingOrderRestTests(RingTestData, TestCase):
         ])
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("quantity", response.json()["sequences"][0])
+        self.assertIn("quantity", response.json()["sequences"]["0"])
 
     def test_ring_order_create_failing_when_saving(self):
         series_d20 = self._create_series("X", 20, is_euring=True)
@@ -493,7 +493,7 @@ class RingOrderRestTests(RingTestData, TestCase):
                 ])
 
                 self.assertEqual(response.status_code, 400)
-                self.assertIn(field, response.json()["sequences"][0])
+                self.assertIn(field, response.json()["sequences"]["0"])
 
     def test_ring_order_create_without_sequences(self):
         self._with_access()
