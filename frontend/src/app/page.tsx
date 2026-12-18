@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { AuthContext } from "./(system)/contexts";
 import Link from "next/link";
 import { AuthProvider } from "@/components/AuthProvider";
+import BuildInfo from "@/components/BuildInfo";
 import { useTranslation } from "./(system)/internationalization";
 
 export default function Home() {
@@ -35,6 +36,7 @@ function HomeCore() {
             <i className="bi bi-twitter"></i> {t("expertsLogin")}
           </Link>
         )}
+        <BuildInfo />
       </div>
     </main>
   );
