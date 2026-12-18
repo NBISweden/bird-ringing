@@ -441,11 +441,11 @@ const messagesBase = {
   ringSeriesFormAdd: "Create series",
   ringSeriesFormCancel: "Cancel",
   ringSeriesFormPrefixHelp:
-    "Letters and digits only, without blanks or periods, and ending with a letter. Leave it empty for ring numbers with digits only.",
+    "Letters and digits only, without blanks or periods. Leave it empty for ring numbers with digits only.",
   ringSeriesFormPrefixCharacters:
     "The prefix can only contain letters and digits.",
-  ringSeriesFormPrefixEndsWithDigit:
-    "The prefix must end with a letter. Digits at the end of the ring number belong to the number of digits. Leave the prefix empty for ring numbers with digits only.",
+  ringSeriesFormPrefixDigitsOnly:
+    "The prefix can't be digits only. Leave it empty for ring numbers with digits only.",
   ringSeriesFormNumberOfDigits: "Number of digits",
   ringSeriesFormNumberOfDigitsInvalid: "Enter a whole number of at least 1.",
   ringSeriesFormRingNumberTooLong:

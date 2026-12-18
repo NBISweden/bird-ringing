@@ -440,11 +440,11 @@ export const locale: TranslationMap = {
   ringSeriesFormAdd: "Skapa serie",
   ringSeriesFormCancel: "Avbryt",
   ringSeriesFormPrefixHelp:
-    "Endast bokstäver och siffror, utan mellanslag eller punkter, och det sista tecknet ska vara en bokstav. Lämna tomt för ringnummer med enbart siffror.",
+    "Endast bokstäver och siffror, utan mellanslag eller punkter. Lämna tomt för ringnummer med enbart siffror.",
   ringSeriesFormPrefixCharacters:
     "Prefixet får bara innehålla bokstäver och siffror.",
-  ringSeriesFormPrefixEndsWithDigit:
-    "Prefixet måste sluta med en bokstav. Siffror i slutet av ringnumret hör till antalet siffror. Lämna prefixet tomt för ringnummer med enbart siffror.",
+  ringSeriesFormPrefixDigitsOnly:
+    "Prefixet får inte bestå av enbart siffror. Lämna det tomt för ringnummer med enbart siffror.",
   ringSeriesFormNumberOfDigits: "Antal siffror",
   ringSeriesFormNumberOfDigitsInvalid: "Ange ett heltal som är minst 1.",
   ringSeriesFormRingNumberTooLong:
