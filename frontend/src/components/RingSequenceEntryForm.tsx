@@ -108,10 +108,10 @@ export function RingSequenceEntryForm({
       nextErrors[fieldIds.specification] = t("ringSequenceFormRequired");
     }
     if (parsedStartNumber === null) {
-      nextErrors[fieldIds.startNumber] = t("ringSequenceFormMinValue");
+      nextErrors[fieldIds.startNumber] = t("ringSequenceFormStartMinValue");
     }
     if (parsedQuantity === null) {
-      nextErrors[fieldIds.quantity] = t("ringSequenceFormMinValue");
+      nextErrors[fieldIds.quantity] = t("ringSequenceFormQuantityMinValue");
     }
     if (!selectedSeries || parsedStartNumber === null || endNumber === null) {
       return nextErrors;
