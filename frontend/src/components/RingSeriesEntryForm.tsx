@@ -1,8 +1,9 @@
 import { FieldValidationError } from "@/app/(system)/client";
 import {
+  formatLegacyRingNumber,
   formatRingNumber,
   FormErrors,
-  getRingNumberLength,
+  parsePositiveInteger,
   RingColor,
   RingSeriesInput,
 } from "@/app/(system)/common";
@@ -21,36 +22,46 @@ const fieldIdPrefix = "ring-series-";
 
 // The match pattern follows a guide from International Ornithologists’ Union,
 // provided by the Bird Ringing Center Sweden
-const DISCOURAGED_CHARACTER = /[^ACEHJKLMNPTUVXY0-9 .]/g;
+const DISCOURAGED_CHARACTER = /[^ACEHJKLMNPTUVXY0-9]/g;
+
+// The EURING Exchange Code only allows the letters A-Z in ring numbers
+const NON_EURING_LETTER = /[^\P{L}A-Z]/gu;
 
 // The Set will remove duplicates. The sorting ensures that the warning text
 // doesn't change when entering different letters but stays stable while typing.
-function findDiscouragedCharacters(value: string): string[] {
-  const matches = value.toUpperCase().match(DISCOURAGED_CHARACTER) ?? [];
+function findCharacters(value: string, pattern: RegExp): string[] {
+  const matches = value.toUpperCase().match(pattern) ?? [];
   return [...new Set(matches)].sort();
 }
 
-type ParsedPrefix =
-  | { prefix: string; numberOfDigits: number }
-  | { error: "blanks" | "length" };
+const MAX_PREFIX_LENGTH = 9;
+const MAX_RING_NUMBER_LENGTH = 10;
 
-// The prefix is entered with its blanks (or periods for EURING) and the
-// digits fill the rest of the ring number.
-function parsePrefix(value: string, isEuring: boolean): ParsedPrefix {
-  const prefix = value.replace(/^[ .]+|[ .]+$/g, "");
-  const leading = value.length - value.replace(/^[ .]+/, "").length;
-  const trailing = value.length - value.replace(/[ .]+$/, "").length;
-  if (
-    prefix &&
-    (/[ .]/.test(prefix) ||
-      (/^\p{L}/u.test(prefix) ? leading > 0 : trailing > 0))
-  ) {
-    return { error: "blanks" };
+type SeriesErrors = {
+  prefix?: "characters";
+  number_of_digits?: "invalid" | "tooLong";
+};
+
+type ParsedSeries =
+  | { prefix: string; numberOfDigits: number }
+  | { errors: SeriesErrors };
+
+// The prefix is entered without padding and may be empty. Digits at the end
+// of the prefix belong to the rightmost row of numbers, so AB1 with 4 digits
+// prints the same ring numbers as AB with 5 digits.
+function parseSeries(prefix: string, digits: string): ParsedSeries {
+  const errors: SeriesErrors = {};
+  if (!/^[\p{L}0-9]*$/u.test(prefix)) {
+    errors.prefix = "characters";
   }
-  const numberOfDigits =
-    getRingNumberLength({ is_euring: isEuring }) - value.length;
-  if (numberOfDigits < 1) {
-    return { error: "length" };
+  const numberOfDigits = parsePositiveInteger(digits);
+  if (numberOfDigits === null) {
+    errors.number_of_digits = "invalid";
+  } else if (prefix.length + numberOfDigits > MAX_RING_NUMBER_LENGTH) {
+    errors.number_of_digits = "tooLong";
+  }
+  if (numberOfDigits === null || errors.prefix || errors.number_of_digits) {
+    return { errors };
   }
   return { prefix, numberOfDigits };
 }
@@ -66,18 +77,27 @@ export function RingSeriesEntryForm({
 }) {
   const { t, format } = useTranslation();
   const [prefix, setPrefix] = useState("");
-  const [isEuring, setIsEuring] = useState(false);
+  // Until the user enters a number of digits, it fills the ring number up to
+  // the maximum length, to encourage 10 character ring numbers.
+  const [enteredNumberOfDigits, setNumberOfDigits] = useState<string | null>(
+    null,
+  );
+  const numberOfDigits =
+    enteredNumberOfDigits ?? String(MAX_RING_NUMBER_LENGTH - prefix.length);
   const [hasWebAddress, setHasWebAddress] = useState(false);
+  // Only changes the preview, it is not saved
+  const [showLegacyFormat, setShowLegacyFormat] = useState(false);
   const [colorId, setColorId] = useState<number | "">("");
   const [errors, setErrors] = useState<FormErrors | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const parsed = parsePrefix(prefix, isEuring);
-  const discouragedCharacters = findDiscouragedCharacters(prefix);
+  const parsed = parseSeries(prefix, numberOfDigits);
+  const discouragedCharacters = findCharacters(prefix, DISCOURAGED_CHARACTER);
+  const nonEuringLetters = findCharacters(prefix, NON_EURING_LETTER);
 
   const fieldErrors = Object.fromEntries(
     Object.entries(errors?.fields || {}).map(([field, messages]) => [
-      `${fieldIdPrefix}${field === "number_of_digits" ? "prefix" : field}`,
+      `${fieldIdPrefix}${field}`,
       messages,
     ]),
   );
@@ -86,16 +106,25 @@ export function RingSeriesEntryForm({
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        if ("error" in parsed) {
+        if ("errors" in parsed) {
+          const { prefix: prefixError, number_of_digits: digitsError } =
+            parsed.errors;
           setErrors({
             fields: {
-              prefix: [
-                parsed.error === "blanks"
-                  ? t("ringSeriesFormPrefixBlanks")
-                  : t("ringSeriesFormPrefixTooLong", {
-                      length: getRingNumberLength({ is_euring: isEuring }) - 1,
-                    }),
-              ],
+              ...(prefixError
+                ? { prefix: [t("ringSeriesFormPrefixCharacters")] }
+                : {}),
+              ...(digitsError
+                ? {
+                    number_of_digits: [
+                      digitsError === "invalid"
+                        ? t("ringSeriesFormNumberOfDigitsInvalid")
+                        : t("ringSeriesFormRingNumberTooLong", {
+                            length: MAX_RING_NUMBER_LENGTH,
+                          }),
+                    ],
+                  }
+                : {}),
             },
             nonField: [],
           });
@@ -107,7 +136,9 @@ export function RingSeriesEntryForm({
           await onSubmit({
             prefix: parsed.prefix,
             number_of_digits: parsed.numberOfDigits,
-            is_euring: isEuring,
+            // All ring numbers are shown in the EURING format, which is only
+            // valid when the prefix has no letters outside A-Z
+            is_euring: nonEuringLetters.length === 0,
             has_web_address: hasWebAddress,
             color_id: colorId === "" ? null : colorId,
           });
@@ -160,33 +191,46 @@ export function RingSeriesEntryForm({
                     })}
                   </span>
                 ) : null}
+                {nonEuringLetters.length > 0 ? (
+                  <span className="d-block text-warning-emphasis">
+                    <i
+                      className="bi bi-exclamation-triangle-fill me-1"
+                      aria-hidden="true"
+                    />
+                    {t("ringSeriesFormPrefixNotEuring", {
+                      characters: nonEuringLetters.join(", "),
+                    })}
+                  </span>
+                ) : null}
               </span>
             </>
           }
-          required
         >
           <TextInput
             type="text"
             className="font-monospace"
+            maxLength={MAX_PREFIX_LENGTH}
             value={prefix}
-            onChange={(e) => setPrefix(e.target.value.toUpperCase())}
+            onChange={(e) =>
+              // Blanks and periods are padding, which the formatting adds, and
+              // ring numbers are written in upper case
+              setPrefix(e.target.value.replace(/[\s.]/g, "").toUpperCase())
+            }
           />
         </VerticalField>
-        <div className="form-check mb-2">
-          <input
-            className="form-check-input border border-dark"
-            type="checkbox"
-            checked={isEuring}
-            onChange={(e) => setIsEuring(e.target.checked)}
-            id={`${fieldIdPrefix}is_euring`}
+        <VerticalField
+          label={t("ringSeriesFormNumberOfDigits")}
+          id={`${fieldIdPrefix}number_of_digits`}
+          required
+        >
+          <TextInput
+            type="number"
+            min={1}
+            step={1}
+            value={numberOfDigits}
+            onChange={(e) => setNumberOfDigits(e.target.value)}
           />
-          <label
-            className="form-check-label"
-            htmlFor={`${fieldIdPrefix}is_euring`}
-          >
-            {t("ringSeriesFormIsEuring")}
-          </label>
-        </div>
+        </VerticalField>
         <div className="form-check mb-3">
           <input
             className="form-check-input border border-dark"
@@ -202,24 +246,42 @@ export function RingSeriesEntryForm({
             {t("ringSeriesFormHasWebAddress")}
           </label>
         </div>
-        {"error" in parsed ? null : (
-          <p className="mb-3">
-            {format("ringSeriesFormPreview", {
-              ringNumber: (
-                <RingNumber
-                  value={formatRingNumber(
-                    {
-                      prefix: parsed.prefix,
-                      number_of_digits: parsed.numberOfDigits,
-                      is_euring: isEuring,
-                    },
-                    0,
-                  )}
-                />
-              ),
-              digits: parsed.numberOfDigits,
-            })}
-          </p>
+        {"errors" in parsed ? null : (
+          <div className="d-flex justify-content-between align-items-center gap-3 mb-3">
+            <p className="mb-0">
+              {format("ringSeriesFormPreview", {
+                ringNumber: (
+                  <RingNumber
+                    value={(showLegacyFormat
+                      ? formatLegacyRingNumber
+                      : formatRingNumber)(
+                      {
+                        prefix: parsed.prefix,
+                        number_of_digits: parsed.numberOfDigits,
+                      },
+                      0,
+                    )}
+                  />
+                ),
+                digits: parsed.numberOfDigits,
+              })}
+            </p>
+            <div className="form-check mb-0">
+              <input
+                className="form-check-input border border-dark"
+                type="checkbox"
+                checked={showLegacyFormat}
+                onChange={(e) => setShowLegacyFormat(e.target.checked)}
+                id={`${fieldIdPrefix}show_legacy_format`}
+              />
+              <label
+                className="form-check-label"
+                htmlFor={`${fieldIdPrefix}show_legacy_format`}
+              >
+                {t("ringSeriesFormShowLegacyFormat")}
+              </label>
+            </div>
+          </div>
         )}
         <VerticalField
           label={t("ringSeriesFormColor")}

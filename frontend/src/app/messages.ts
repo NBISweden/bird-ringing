@@ -434,20 +434,24 @@ const messagesBase = {
   ringSpecificationWeight: "Weight",
   ringSeriesFormTitle: "Create new series",
   ringSeriesFormPrefix: "Prefix",
-  ringSeriesFormIsEuring: "EURING",
   ringSeriesFormHasWebAddress: "Web address",
+  ringSeriesFormShowLegacyFormat: "Show legacy format",
   ringSeriesFormColor: "Color",
   ringSeriesFormNoColor: "No color",
   ringSeriesFormAdd: "Create series",
   ringSeriesFormCancel: "Cancel",
   ringSeriesFormPrefixHelp:
-    "Include the blanks, or periods for EURING. A prefix starting with a letter has its blanks after it, other prefixes have them before it. The digits fill the rest of the 8 characters, or 10 for EURING.",
-  ringSeriesFormPrefixBlanks:
-    "A prefix starting with a letter has its blanks after it, other prefixes have them before it. There can be no blanks inside the prefix.",
-  ringSeriesFormPrefixTooLong:
-    "The prefix can be at most {length} characters including blanks, so that at least one digit remains.",
+    "Letters and digits only, without blanks or periods. Can be empty.",
+  ringSeriesFormPrefixCharacters:
+    "The prefix can only contain letters and digits.",
+  ringSeriesFormNumberOfDigits: "Number of digits",
+  ringSeriesFormNumberOfDigitsInvalid: "Enter a whole number of at least 1.",
+  ringSeriesFormRingNumberTooLong:
+    "The prefix and the digits can be at most {length} characters together.",
   ringSeriesFormPrefixDiscouraged:
     "The prefix should not contain letters that easily can be confused with others: {characters}",
+  ringSeriesFormPrefixNotEuring:
+    "Letters outside A–Z are not valid in EURING ring numbers: {characters}",
   ringSeriesFormPreview:
     "Ring number format: {ringNumber} ({digits, plural, one {# digit} other {# digits}})",
 };
