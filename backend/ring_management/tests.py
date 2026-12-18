@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.forms.models import inlineformset_factory
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from licensing.tests.utils import create_user
@@ -16,6 +16,7 @@ from ring_management.models import (
     RingSequence,
     RingSequenceStatusChoices,
 )
+from ring_management.ring_number import format_ring_number
 
 
 class RingTestData:
@@ -70,6 +71,59 @@ class RingTestData:
         )
 
 
+class RingNumberFormatTests(SimpleTestCase):
+    def assert_formatted(self, cases):
+        for prefix, number_of_digits, number, expected in cases:
+            with self.subTest(
+                prefix=prefix, number_of_digits=number_of_digits, number=number
+            ):
+                self.assertEqual(
+                    format_ring_number(prefix, number_of_digits, number),
+                    expected,
+                )
+
+    def test_ring_number_is_padded_with_periods_to_ten_characters(self):
+        self.assert_formatted([
+            ("D", 4, 50, "D.....0050"),
+            ("DD", 4, 1234, "DD....1234"),
+            ("KA", 5, 1, "KA...00001"),
+            ("ÅB", 4, 12, "ÅB....0012"),
+            ("1EG", 5, 12345, "1EG..12345"),
+            ("", 8, 1, "..00000001"),
+        ])
+
+    def test_padding_is_left_of_rightmost_numbers(self):
+        # Examples from the EURING Exchange Code 2020
+        self.assert_formatted([
+            ("", 5, 12345, ".....12345"),
+            ("A", 4, 1234, "A.....1234"),
+            ("1A", 4, 2345, "1A....2345"),
+            ("23E", 3, 456, "23E....456"),
+            ("1AB", 4, 4567, "1AB...4567"),
+            ("B1A", 4, 2345, "B1A...2345"),
+            ("F234Z", 3, 567, "F234Z..567"),
+        ])
+
+    def test_padding_is_left_of_digits_ending_the_prefix(self):
+        self.assert_formatted([
+            ("AB1", 4, 2345, "AB...12345"),
+            ("A1B2", 3, 345, "A1B...2345"),
+            ("12", 4, 1, "....120001"),
+        ])
+
+    def test_ring_number_filling_ten_characters_is_not_padded(self):
+        self.assert_formatted([
+            ("DD", 8, 12345678, "DD12345678"),
+            ("", 10, 1, "0000000001"),
+        ])
+
+    def test_ring_number_longer_than_ten_characters_is_not_padded(self):
+        self.assert_formatted([
+            ("D", 10, 1, "D0000000001"),
+            ("D", 12, 1, "D000000000001"),
+        ])
+
+
 class RingSequenceModelTests(RingTestData, TestCase):
     def setUp(self):
         self.create_ring_data(create_user("user", "pwd"))
@@ -77,10 +131,16 @@ class RingSequenceModelTests(RingTestData, TestCase):
     def test_ring_numbers_and_quantity(self):
         sequence = self.create_sequence(self.series_d4, 1, 100)
 
-        self.assertEqual(sequence.first_ring_number, "D0001")
-        self.assertEqual(sequence.last_ring_number, "D0100")
+        self.assertEqual(sequence.first_ring_number, "D.....0001")
+        self.assertEqual(sequence.last_ring_number, "D.....0100")
         self.assertEqual(sequence.quantity, 100)
         self.assertEqual(sequence.status, RingSequenceStatusChoices.PRE_ORDER)
+
+    def test_ring_numbers_of_series_without_euring_use_euring_format(self):
+        sequence = self.create_sequence(self.series_d4_other, 1, 100)
+
+        self.assertEqual(sequence.first_ring_number, "D.....0001")
+        self.assertEqual(sequence.last_ring_number, "D.....0100")
 
     def test_start_number_must_be_at_least_one(self):
         with self.assertRaises(ValidationError) as context:
@@ -103,7 +163,7 @@ class RingSequenceModelTests(RingTestData, TestCase):
     def test_end_number_filling_all_digits_is_valid(self):
         sequence = self.create_sequence(self.series_d4, 9000, 9999)
 
-        self.assertEqual(sequence.last_ring_number, "D9999")
+        self.assertEqual(sequence.last_ring_number, "D.....9999")
 
     def test_overlap_with_existing_sequence_is_rejected(self):
         self.create_sequence(self.series_d4, 1, 100)
@@ -159,6 +219,24 @@ class RingSeriesModelTests(RingTestData, TestCase):
     def setUp(self):
         self.create_ring_data(create_user("user", "pwd"))
 
+    def test_string_shows_formatted_ring_number(self):
+        self.assertEqual(str(self.series_d4_other), "D.....0000")
+        self.assertEqual(str(self.series_d4), "D.....0000 (EURING)")
+
+    def test_prefix_can_have_at_most_nine_characters(self):
+        series = self._create_series("ABCDEFGHJ", 1, is_euring=False)
+
+        self.assertEqual(series.format_ring_number(1), "ABCDEFGHJ1")
+        with self.assertRaises(ValidationError) as context:
+            self._create_series("ABCDEFGHJK", 1, is_euring=False)
+
+        self.assertIn("prefix", context.exception.message_dict)
+
+    def test_prefix_can_be_empty(self):
+        series = self._create_series("", 8, is_euring=True)
+
+        self.assertEqual(series.format_ring_number(1), "..00000001")
+
     def test_numbering_of_series_with_sequences_cannot_change(self):
         self.create_sequence(self.series_d4, 1, 100)
 
@@ -194,7 +272,7 @@ class RingSeriesRestTests(RingTestData, TestCase):
     def setUp(self):
         self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
         self.user_with_access = create_user(
-            "userwithaccess", "pwd", ["view_ringseries"]
+            "userwithaccess", "pwd", ["view_ringseries", "add_ringseries"]
         )
         self.create_ring_data(self.user_with_access)
         # Created out of order so that the result does not follow creation order
@@ -242,6 +320,21 @@ class RingSeriesRestTests(RingTestData, TestCase):
                 ("ABC", 3),
             ],
         )
+
+    def test_ring_series_create_with_empty_prefix(self):
+        response = self.client.post(
+            "/api/ring_series/",
+            {
+                "prefix": "",
+                "number_of_digits": 10,
+                "is_euring": True,
+                "has_web_address": False,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201, response.json())
+        self.assertEqual(RingSeries.objects.get(pk=response.json()["id"]).prefix, "")
 
     def _prefix_and_digits(self, response):
         return [(s["prefix"], s["number_of_digits"]) for s in response.json()]
@@ -419,13 +512,13 @@ class RingOrderRestTests(RingTestData, TestCase):
         self.assertEqual(len(created["sequences"]), 2)
 
         first, second = created["sequences"]
-        self.assertEqual(first["first_ring_number"], "D0001")
-        self.assertEqual(first["last_ring_number"], "D0100")
+        self.assertEqual(first["first_ring_number"], "D.....0001")
+        self.assertEqual(first["last_ring_number"], "D.....0100")
         self.assertEqual(first["end_number"], 100)
         self.assertEqual(first["quantity"], 100)
         self.assertEqual(first["status"], "pre_order")
-        self.assertEqual(second["first_ring_number"], "D00001")
-        self.assertEqual(second["last_ring_number"], "D10000")
+        self.assertEqual(second["first_ring_number"], "D....00001")
+        self.assertEqual(second["last_ring_number"], "D....10000")
 
         order = RingOrder.objects.get(pk=created["id"])
         self.assertEqual(order.sequences.count(), 2)
