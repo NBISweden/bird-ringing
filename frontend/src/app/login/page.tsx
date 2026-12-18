@@ -3,6 +3,7 @@
 import { Suspense, useContext, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthContext, Auth } from "../(system)/contexts";
+import BuildInfo from "@/components/BuildInfo";
 
 function ConnectedLoginPage() {
   const params = useSearchParams();
@@ -97,6 +98,7 @@ function BaseLoginPage({
 
         {error && <div className="alert alert-danger mt-3">{error}</div>}
       </form>
+      <BuildInfo />
     </main>
   );
 }
