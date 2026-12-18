@@ -232,6 +232,11 @@ class RingSeriesModelTests(RingTestData, TestCase):
 
         self.assertIn("prefix", context.exception.message_dict)
 
+    def test_prefix_can_be_empty(self):
+        series = self._create_series("", 8, is_euring=True)
+
+        self.assertEqual(series.format_ring_number(1), "..00000001")
+
     def test_numbering_of_series_with_sequences_cannot_change(self):
         self.create_sequence(self.series_d4, 1, 100)
 
@@ -267,7 +272,7 @@ class RingSeriesRestTests(RingTestData, TestCase):
     def setUp(self):
         self.client = APIClient(HTTP_ACCEPT_LANGUAGE="en")
         self.user_with_access = create_user(
-            "userwithaccess", "pwd", ["view_ringseries"]
+            "userwithaccess", "pwd", ["view_ringseries", "add_ringseries"]
         )
         self.create_ring_data(self.user_with_access)
         # Created out of order so that the result does not follow creation order
@@ -315,6 +320,21 @@ class RingSeriesRestTests(RingTestData, TestCase):
                 ("ABC", 3),
             ],
         )
+
+    def test_ring_series_create_with_empty_prefix(self):
+        response = self.client.post(
+            "/api/ring_series/",
+            {
+                "prefix": "",
+                "number_of_digits": 10,
+                "is_euring": True,
+                "has_web_address": False,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201, response.json())
+        self.assertEqual(RingSeries.objects.get(pk=response.json()["id"]).prefix, "")
 
     def _prefix_and_digits(self, response):
         return [(s["prefix"], s["number_of_digits"]) for s in response.json()]

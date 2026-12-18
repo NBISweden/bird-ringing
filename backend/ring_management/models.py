@@ -64,7 +64,7 @@ class RingSeries(ChangeTracking):
     RingSequence for a concrete range of rings within a series.
     """
 
-    prefix = models.CharField(max_length=9)
+    prefix = models.CharField(max_length=9, blank=True)
     number_of_digits = models.PositiveIntegerField()
     is_euring = models.BooleanField()
     has_web_address = models.BooleanField()
