@@ -440,7 +440,7 @@ export const locale: TranslationMap = {
   ringSeriesFormAdd: "Skapa serie",
   ringSeriesFormCancel: "Avbryt",
   ringSeriesFormPrefixHelp:
-    "Endast bokstäver och siffror, utan mellanslag eller punkter. Lämna tomt för ringnummer med enbart siffror.",
+    "Endast bokstäver och siffror, utan mellanslag eller punkter. Kan lämnas tomt.",
   ringSeriesFormPrefixCharacters:
     "Prefixet får bara innehålla bokstäver och siffror.",
   ringSeriesFormNumberOfDigits: "Antal siffror",

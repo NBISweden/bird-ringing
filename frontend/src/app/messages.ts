@@ -441,7 +441,7 @@ const messagesBase = {
   ringSeriesFormAdd: "Create series",
   ringSeriesFormCancel: "Cancel",
   ringSeriesFormPrefixHelp:
-    "Letters and digits only, without blanks or periods. Leave it empty for ring numbers with digits only.",
+    "Letters and digits only, without blanks or periods. Can be empty.",
   ringSeriesFormPrefixCharacters:
     "The prefix can only contain letters and digits.",
   ringSeriesFormNumberOfDigits: "Number of digits",
