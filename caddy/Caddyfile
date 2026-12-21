@@ -47,3 +47,5 @@ handle {
 	try_files {path}.html
 	file_server
 }
+
+header /build-info.json Cache-Control "no-cache"
