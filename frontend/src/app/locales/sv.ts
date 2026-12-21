@@ -415,7 +415,8 @@ export const locale: TranslationMap = {
   ringSequenceFormNewSeries: "Lägg till ny serie",
   ringSequenceFormAdd: "Lägg till i förbeställningen",
   ringSequenceFormRequired: "Fältet är obligatoriskt.",
-  ringSequenceFormMinValue: "Ange ett heltal som är minst 1.",
+  ringSequenceFormStartMinValue: "Ange ett heltal som är minst 0.",
+  ringSequenceFormQuantityMinValue: "Ange ett heltal som är minst 1.",
   ringSequenceFormEndNumberTooLarge:
     "Slutnumret {endNumber} får inte plats i {digits} siffror.",
   ringSequenceFormOverlap:
