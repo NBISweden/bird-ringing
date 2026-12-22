@@ -17,6 +17,7 @@ import {
   RingColor,
   RingOrder,
   RingOrderInput,
+  RingSequenceInput,
   RingSeries,
   RingSeriesInput,
   RingSpecification,
@@ -620,6 +621,22 @@ export class Client {
       },
       body: JSON.stringify(order),
     });
+  }
+
+  // Throws a FieldValidationError if the sequence is not valid
+  async validateRingSequence(sequence: RingSequenceInput): Promise<void> {
+    const csrf = getCookie("csrftoken");
+    await this.fetchJson<Record<string, never>>(
+      "ring_order/validate_sequence/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrf ? { "X-CSRFToken": csrf } : {}),
+        },
+        body: JSON.stringify(sequence),
+      },
+    );
   }
 
   async fetchRingOrder(orderId: number): Promise<RingOrder> {
