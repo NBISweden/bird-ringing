@@ -1,8 +1,10 @@
 from django.db.models import Prefetch, Q
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 from rest_framework.authentication import SessionAuthentication, BasicAuthentication
 from licensing.rest.utils import DjangoProtectedModelPermissions, DynamicOrderingFilter, StandardResultsSetPagination
-from .common import RingOrderSerializer
+from .common import RingOrderSerializer, RingSequenceSerializer
 from .ring_sequence_view import ring_sequence_queryset
 from ring_management.models import RingOrder
 
@@ -26,6 +28,21 @@ class RingOrderViewSet(viewsets.ModelViewSet):
     default_ordering = ["id"]
 
     MAX_ORDER_ID = 2**31 - 1  # Postgres integer limit
+
+    @action(detail=False, methods=["post"])
+    def validate_sequence(self, request):
+        """
+        Checks one sequence the same way as when an order is created,
+        including overlaps with sequences already in the database, without
+        saving anything. This lets the pre-order form show errors when a
+        sequence is added, not only when the order is created. Overlaps
+        between the sequences of a pre-order are checked by the form.
+        """
+        serializer = RingSequenceSerializer(
+            data=request.data, context=self.get_serializer_context()
+        )
+        serializer.is_valid(raise_exception=True)
+        return Response({})
 
     def get_queryset(self):
         search = self.request.query_params.get("search", "").strip()

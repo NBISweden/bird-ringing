@@ -619,6 +619,68 @@ class RingOrderRestTests(RingTestData, TestCase):
         ])
         self.assertEqual(response.status_code, 403)
 
+    def test_validate_sequence(self):
+        self.create_sequence(self.series_d4, 1, 100)
+        sequence_count = RingSequence.objects.count()
+        self._with_access()
+
+        # Adjacent to the existing sequence, so it does not overlap
+        response = self._validate_sequence(
+            self._sequence_payload(self.series_d4, 101, 10)
+        )
+
+        self.assertEqual(response.status_code, 200, response.json())
+        self.assertEqual(RingSequence.objects.count(), sequence_count)
+        self.assertEqual(RingOrder.objects.count(), 1)
+
+    def test_validate_sequence_overlapping_existing_sequence(self):
+        self.create_sequence(self.series_d4, 1, 100)
+        other_specification = self._create_specification(
+            "Ring type B", "3", "Open", "Steel", 3.3, 0.7, 7.0, 0.17
+        )
+        self._with_access()
+
+        # A series with the same prefix and number of digits prints the
+        # same ring numbers, and the ring type doesn't matter
+        for series, specification in [
+            (self.series_d4, self.specification),
+            (self.series_d4_other, self.specification),
+            (self.series_d4, other_specification),
+        ]:
+            with self.subTest(series=series, specification=specification):
+                payload = self._sequence_payload(series, 50, 10)
+                payload["specification_id"] = specification.pk
+                response = self._validate_sequence(payload)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("start_number", response.json())
+
+    def test_validate_sequence_invalid_numbers(self):
+        self._with_access()
+
+        for start_number, quantity, field in [
+            (-1, 10, "start_number"),
+            (1, 0, "quantity"),
+            # The end number does not fit in 4 digits
+            (9000, 1001, "quantity"),
+        ]:
+            with self.subTest(start_number=start_number, quantity=quantity):
+                response = self._validate_sequence(
+                    self._sequence_payload(self.series_d4, start_number, quantity)
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(field, response.json())
+
+    def test_validate_sequence_without_access(self):
+        self._without_access()
+
+        response = self._validate_sequence(
+            self._sequence_payload(self.series_d4, 1, 100)
+        )
+
+        self.assertEqual(response.status_code, 403)
+
     def test_ring_order_change_and_delete_not_allowed(self):
         self._with_all_access()
         url = f"/api/ring_order/{self.order.pk}/"
@@ -683,6 +745,13 @@ class RingOrderRestTests(RingTestData, TestCase):
         return self.client.post(
             "/api/ring_order/",
             data={"sequences": sequences},
+            format="json",
+        )
+
+    def _validate_sequence(self, sequence):
+        return self.client.post(
+            "/api/ring_order/validate_sequence/",
+            data=sequence,
             format="json",
         )
 
