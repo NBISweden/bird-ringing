@@ -1,5 +1,6 @@
 import {
   formatRingNumber,
+  parsePositiveInteger,
   RingColor,
   RingSeries,
   RingSeriesInput,
@@ -47,14 +48,6 @@ export function formatRingSequence(
   return `${first} – ${last}`;
 }
 
-function parsePositiveInteger(value: string, min: number): number | null {
-  if (!/^\d+$/.test(value.trim())) {
-    return null;
-  }
-  const number = parseInt(value, 10);
-  return number >= min ? number : null;
-}
-
 const fieldIds = {
   series: "ring-sequence-series",
   specification: "ring-sequence-specification",
@@ -92,8 +85,9 @@ export function RingSequenceEntryForm({
   const selectedSpecification = specifications.find(
     (s) => s.id === specificationId,
   );
+  // Sequences can start from 0
   const parsedStartNumber = parsePositiveInteger(startNumber, 0);
-  const parsedQuantity = parsePositiveInteger(quantity, 1);
+  const parsedQuantity = parsePositiveInteger(quantity);
   const endNumber =
     parsedStartNumber !== null && parsedQuantity !== null
       ? parsedStartNumber + parsedQuantity - 1
