@@ -174,7 +174,8 @@ class RingSequenceSerializer(ChangeTrackingSerializer, serializers.ModelSerializ
             "updated_by",
         ]
         read_only_fields = ["order_id", "end_number"]
-        extra_kwargs = {"start_number": {"min_value": 1}}
+        # Sequences can start from 0
+        extra_kwargs = {"start_number": {"min_value": 0}}
 
     def validate(self, attrs):
         quantity = attrs.pop("quantity")
