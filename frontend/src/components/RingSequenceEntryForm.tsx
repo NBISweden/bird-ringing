@@ -85,7 +85,8 @@ export function RingSequenceEntryForm({
   const selectedSpecification = specifications.find(
     (s) => s.id === specificationId,
   );
-  const parsedStartNumber = parsePositiveInteger(startNumber);
+  // Sequences can start from 0
+  const parsedStartNumber = parsePositiveInteger(startNumber, 0);
   const parsedQuantity = parsePositiveInteger(quantity);
   const endNumber =
     parsedStartNumber !== null && parsedQuantity !== null

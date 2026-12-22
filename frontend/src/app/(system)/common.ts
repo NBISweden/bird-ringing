@@ -503,12 +503,12 @@ export function formatLegacyRingNumber(
     : `${fill}${series.prefix}${digits}`;
 }
 
-export function parsePositiveInteger(value: string): number | null {
+export function parsePositiveInteger(value: string, min = 1): number | null {
   if (!/^\d+$/.test(value.trim())) {
     return null;
   }
   const number = parseInt(value, 10);
-  return number >= 1 ? number : null;
+  return number >= min ? number : null;
 }
 
 export function joinValueLists<TA, TB, TO>(
