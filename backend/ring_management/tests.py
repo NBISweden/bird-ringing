@@ -524,6 +524,20 @@ class RingOrderRestTests(RingTestData, TestCase):
         self.assertEqual(order.created_by, self.user_with_access)
         self.assertEqual(order.sequences.first().created_by, self.user_with_access)
 
+    def test_ring_order_create_with_start_number_zero(self):
+        self._with_access()
+
+        response = self._post_order([
+            self._sequence_payload(self.series_d4, 0, 100),
+        ])
+
+        self.assertEqual(response.status_code, 201, response.json())
+        (sequence,) = response.json()["sequences"]
+        self.assertEqual(sequence["start_number"], 0)
+        self.assertEqual(sequence["end_number"], 99)
+        self.assertEqual(sequence["first_ring_number"], "D.....0000")
+        self.assertEqual(sequence["last_ring_number"], "D.....0099")
+
     def test_ring_order_create_overlapping_existing_sequence(self):
         self.create_sequence(self.series_d4, 1, 100)
         self._with_access()
@@ -578,7 +592,7 @@ class RingOrderRestTests(RingTestData, TestCase):
     def test_ring_order_create_with_invalid_numbers(self):
         self._with_access()
 
-        for start_number, quantity, field in [(0, 10, "start_number"), (1, 0, "quantity")]:
+        for start_number, quantity, field in [(-1, 10, "start_number"), (1, 0, "quantity")]:
             with self.subTest(start_number=start_number, quantity=quantity):
                 response = self._post_order([
                     self._sequence_payload(self.series_d4, start_number, quantity),
