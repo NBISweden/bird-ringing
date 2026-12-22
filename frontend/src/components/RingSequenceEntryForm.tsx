@@ -1,3 +1,4 @@
+import { FieldValidationError } from "@/app/(system)/client";
 import {
   formatRingNumber,
   parsePositiveInteger,
@@ -14,6 +15,7 @@ import {
   TextInput,
   VerticalField,
 } from "./InputFields";
+import { Alert } from "./Alert";
 import { RingNumber, withVisibleBlanks } from "./RingNumber";
 import { RingSeriesEntryForm } from "./RingSeriesEntryForm";
 import { useState } from "react";
@@ -55,6 +57,13 @@ const fieldIds = {
   quantity: "ring-sequence-quantity",
 };
 
+const backendFieldIds: Record<string, string> = {
+  series_id: fieldIds.series,
+  specification_id: fieldIds.specification,
+  start_number: fieldIds.startNumber,
+  quantity: fieldIds.quantity,
+};
+
 export function RingSequenceEntryForm({
   series,
   specifications,
@@ -69,7 +78,8 @@ export function RingSequenceEntryForm({
   colors: RingColor[];
   cart: RingSequenceCartLine[];
   disabled?: boolean;
-  onAdd: (line: Omit<RingSequenceCartLine, "key">) => void;
+  // Should throw a FieldValidationError if the line can't be added
+  onAdd: (line: Omit<RingSequenceCartLine, "key">) => Promise<void>;
   onCreateSeries: (values: RingSeriesInput) => Promise<RingSeries>;
 }) {
   const { t, format } = useTranslation();
@@ -80,6 +90,9 @@ export function RingSequenceEntryForm({
   const [startNumber, setStartNumber] = useState("");
   const [quantity, setQuantity] = useState("");
   const [errors, setErrors] = useState<FieldErrorGroup>({});
+  const [generalErrors, setGeneralErrors] = useState<string[]>([]);
+  const [isAdding, setIsAdding] = useState(false);
+  const isDisabled = disabled || isAdding;
 
   const selectedSeries = series.find((s) => s.id === seriesId);
   const selectedSpecification = specifications.find(
@@ -165,7 +178,7 @@ export function RingSequenceEntryForm({
             type="button"
             className="btn btn-outline-secondary"
             onClick={() => setShowSeriesForm(true)}
-            disabled={disabled}
+            disabled={isDisabled}
           >
             <i className="bi bi-plus-lg me-2" aria-hidden="true" />
             {t("ringSequenceFormNewSeries")}
@@ -173,10 +186,11 @@ export function RingSequenceEntryForm({
         </div>
       )}
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const nextErrors = validate();
           setErrors(nextErrors);
+          setGeneralErrors([]);
           if (
             Object.keys(nextErrors).length > 0 ||
             !selectedSeries ||
@@ -186,12 +200,38 @@ export function RingSequenceEntryForm({
           ) {
             return;
           }
-          onAdd({
-            series: selectedSeries,
-            specification: selectedSpecification,
-            startNumber: parsedStartNumber,
-            quantity: parsedQuantity,
-          });
+          // The backend also checks for overlaps with sequences already in
+          // the database, which the form doesn't know about
+          setIsAdding(true);
+          try {
+            await onAdd({
+              series: selectedSeries,
+              specification: selectedSpecification,
+              startNumber: parsedStartNumber,
+              quantity: parsedQuantity,
+            });
+          } catch (error) {
+            if (error instanceof FieldValidationError) {
+              const fieldErrors: FieldErrorGroup = {};
+              const otherErrors = [...error.nonFieldErrors];
+              for (const [field, messages] of Object.entries(
+                error.fieldErrors,
+              )) {
+                if (field in backendFieldIds) {
+                  fieldErrors[backendFieldIds[field]] = messages;
+                } else {
+                  otherErrors.push(...messages);
+                }
+              }
+              setErrors(fieldErrors);
+              setGeneralErrors(otherErrors);
+            } else {
+              setGeneralErrors([t("ringSequenceFormValidationFailed")]);
+            }
+            return;
+          } finally {
+            setIsAdding(false);
+          }
           setStartNumber("");
           setQuantity("");
         }}
@@ -213,7 +253,7 @@ export function RingSequenceEntryForm({
               ]}
               value={seriesId}
               onChange={(value) => setSeriesId(value)}
-              disabled={disabled}
+              disabled={isDisabled}
             />
           </VerticalField>
           <VerticalField
@@ -241,7 +281,7 @@ export function RingSequenceEntryForm({
               ]}
               value={specificationId}
               onChange={(value) => setSpecificationId(value)}
-              disabled={disabled}
+              disabled={isDisabled}
             />
           </VerticalField>
           <div className="mb-3">
@@ -323,7 +363,7 @@ export function RingSequenceEntryForm({
               step={1}
               value={startNumber}
               onChange={(e) => setStartNumber(e.target.value)}
-              disabled={disabled}
+              disabled={isDisabled}
             />
           </VerticalField>
           <VerticalField
@@ -350,12 +390,25 @@ export function RingSequenceEntryForm({
               step={1}
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
-              disabled={disabled}
+              disabled={isDisabled}
             />
           </VerticalField>
         </FieldErrors>
+        {generalErrors.length > 0 ? (
+          <Alert type="danger">
+            {generalErrors.map((message, i) => (
+              <p key={i} className="mb-0">
+                {message}
+              </p>
+            ))}
+          </Alert>
+        ) : null}
         <div className="d-flex justify-content-center">
-          <button type="submit" className="btn btn-primary" disabled={disabled}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={isDisabled}
+          >
             {t("ringSequenceFormAdd")}
           </button>
         </div>

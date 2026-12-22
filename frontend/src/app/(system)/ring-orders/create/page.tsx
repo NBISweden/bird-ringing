@@ -139,7 +139,13 @@ export default function RingOrderCreateView() {
                 colors={colors.data}
                 cart={cart}
                 disabled={isLoading || isSubmitting}
-                onAdd={(line) => {
+                onAdd={async (line) => {
+                  await client.validateRingSequence({
+                    series_id: line.series.id,
+                    specification_id: line.specification.id,
+                    start_number: line.startNumber,
+                    quantity: line.quantity,
+                  });
                   const key = nextKey.current++;
                   setCart((prev) => [...prev, { ...line, key }]);
                   reset();

@@ -418,6 +418,8 @@ const messagesBase = {
   ringSequenceFormRequired: "This field is required.",
   ringSequenceFormStartMinValue: "Enter a whole number of at least 0.",
   ringSequenceFormQuantityMinValue: "Enter a whole number of at least 1.",
+  ringSequenceFormValidationFailed:
+    "The sequence could not be checked. Please try again.",
   ringSequenceFormEndNumberTooLarge:
     "The end number {endNumber} does not fit in {digits} digits.",
   ringSequenceFormOverlap:

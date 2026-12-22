@@ -417,6 +417,8 @@ export const locale: TranslationMap = {
   ringSequenceFormRequired: "Fältet är obligatoriskt.",
   ringSequenceFormStartMinValue: "Ange ett heltal som är minst 0.",
   ringSequenceFormQuantityMinValue: "Ange ett heltal som är minst 1.",
+  ringSequenceFormValidationFailed:
+    "Sekvensen kunde inte kontrolleras. Försök igen.",
   ringSequenceFormEndNumberTooLarge:
     "Slutnumret {endNumber} får inte plats i {digits} siffror.",
   ringSequenceFormOverlap:
