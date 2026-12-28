@@ -226,16 +226,16 @@ class RingOrderSerializer(ChangeTrackingSerializer, serializers.ModelSerializer)
             for data in sequences
         ]
 
-        errors = [{} for _ in instances]
+        errors: dict[int, dict[str, list[str]]] = {}
         for i, sequence in enumerate(instances):
             for j in range(i + 1, len(instances)):
                 other = instances[j]
                 if sequence.overlaps_with(other):
-                    errors[j].setdefault("start_number", []).append(
+                    errors.setdefault(j, {}).setdefault("start_number", []).append(
                         f"The sequence {other} overlaps with {sequence} in this order."
                     )
 
-        if any(errors):
+        if errors:
             raise serializers.ValidationError(errors)
 
         return sequences
@@ -249,11 +249,11 @@ class RingOrderSerializer(ChangeTrackingSerializer, serializers.ModelSerializer)
             try:
                 RingSequence.objects.create(order=order, **sequence)
             except DjangoValidationError as error:
-                errors = [{} for _ in sequences]
-                errors[i] = {
-                    ("quantity" if field == "end_number" else field): messages
-                    for field, messages in error.message_dict.items()
-                }
-                raise serializers.ValidationError({"sequences": errors})
+                raise serializers.ValidationError({"sequences": {
+                    i: {
+                        ("quantity" if field == "end_number" else field): messages
+                        for field, messages in error.message_dict.items()
+                    },
+                }})
 
         return order
