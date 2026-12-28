@@ -480,10 +480,7 @@ class LicenseSerializer(serializers.ModelSerializer):
             if len(error) > 0:
                 actors_errors[index] = error
         if len(actors_errors) > 0:
-            raise serializers.ValidationError([
-                actors_errors.get(index, {})
-                for index, _ in enumerate(actors)
-            ])
+            raise serializers.ValidationError(actors_errors)
 
         return actors
     
@@ -510,10 +507,7 @@ class LicenseSerializer(serializers.ModelSerializer):
                         "period": ["Date period start should be before the end"],
                     }
         if len(permission_errors) > 0:
-            raise serializers.ValidationError([
-                permission_errors.get(index, {})
-                for index, _ in enumerate(permissions)
-            ])
+            raise serializers.ValidationError(permission_errors)
 
         return permissions
 

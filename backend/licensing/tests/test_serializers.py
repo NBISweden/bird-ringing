@@ -171,7 +171,7 @@ class TestSerializers(TestCase):
 
         self.assertEqual(
             result,
-            {"actors": [{"role": ["required"]}]},
+            {"actors": {0: {"role": ["required"]}}},
             "expect relation to be invalid due to missing role"
         )
     
@@ -214,7 +214,7 @@ class TestSerializers(TestCase):
 
         self.assertEqual(
             result,
-            {"actors": [{"associate_number": ["invalid"]}, {"associate_number": ["invalid"]}]},
+            {"actors": {0: {"associate_number": ["invalid"]}, 1: {"associate_number": ["invalid"]}}},
             "expect relation to be invalid due duplicate associate number"
         )
     
@@ -263,7 +263,7 @@ class TestSerializers(TestCase):
 
         self.assertEqual(
             result,
-            {"actors": [{"associate_number": ["invalid"]}]},
+            {"actors": {0: {"associate_number": ["invalid"]}}},
             "expect relation to be invalid due to reused associate number"
         )
 
@@ -345,7 +345,7 @@ class TestSerializers(TestCase):
 
         self.assertEqual(
             result,
-            {"actors": [{}, {"associate_number": ["invalid"]}]},
+            {"actors": {1: {"associate_number": ["invalid"]}}},
             "expect the number to be locked once a license card exists"
         )
 
@@ -368,7 +368,7 @@ class TestSerializers(TestCase):
         ])
         self.assertEqual(
             result,
-            {"actors": [{}, {"associate_number": ["invalid"]}]},
+            {"actors": {1: {"associate_number": ["invalid"]}}},
             "expect a former associate to keep the number from their license card"
         )
 
@@ -543,13 +543,11 @@ class TestSerializers(TestCase):
                     ]
                 },
                 {
-                    "actors": [
-                        {"actor": ["invalid"]},
-                        {"associate_number": ["invalid"]},
-                        {},
-                        {},
-                        {"actor": ["invalid"], "associate_number": ["invalid"]}
-                    ]
+                    "actors": {
+                        0: {"actor": ["invalid"]},
+                        1: {"associate_number": ["invalid"]},
+                        4: {"actor": ["invalid"], "associate_number": ["invalid"]},
+                    }
                 }
             ),
             (
@@ -567,9 +565,9 @@ class TestSerializers(TestCase):
                     }]
                 },
                 {
-                    "permissions": [{
-                        "period": ["invalid"]
-                    }]
+                    "permissions": {
+                        0: {"period": ["invalid"]},
+                    }
                 }
             ),
             (
@@ -600,12 +598,11 @@ class TestSerializers(TestCase):
                     ]
                 },
                 {
-                    "actors": [
-                        {},
-                        {"actor": ["missing_id"]},
-                        {"actor": ["incorrect_type"]},
-                        {"actor": ["does_not_exist"]},
-                    ]
+                    "actors": {
+                        1: {"actor": ["missing_id"]},
+                        2: {"actor": ["incorrect_type"]},
+                        3: {"actor": ["does_not_exist"]},
+                    }
                 }
             ),
             (
@@ -620,9 +617,9 @@ class TestSerializers(TestCase):
                     ]
                 },
                 {
-                    "actors": [
-                        {"role": ["required"]},
-                    ]
+                    "actors": {
+                        0: {"role": ["required"]},
+                    }
                 }
             ),
             (
@@ -638,9 +635,9 @@ class TestSerializers(TestCase):
                     ]
                 },
                 {
-                    "actors": [
-                        {"associate_number": ["min_length"]},
-                    ]
+                    "actors": {
+                        0: {"associate_number": ["min_length"]},
+                    }
                 }
             ),
             (
@@ -653,9 +650,9 @@ class TestSerializers(TestCase):
                     }],
                 },
                 {
-                    "permissions": [
-                        {"type": ["required"]},
-                    ]
+                    "permissions": {
+                        0: {"type": ["required"]},
+                    }
                 }
             ),
         ]
